@@ -311,61 +311,38 @@ function ZenithUI:CreateWindow(opts)
 	})
 	ZenithUI._notifyHost = notifyHost
 
-	if asset("Backdrop") ~= "" then
-		image(screen, asset("Backdrop"), {
-			Name = "Backdrop",
-			Size = UDim2.fromScale(1, 1),
-			ScaleType = Enum.ScaleType.Crop,
-			ZIndex = 0,
-		})
-	end
-
 	local glow = image(screen, asset("WindowGlow"), {
 		Name = "WindowGlow",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(980, 568),
 		ScaleType = Enum.ScaleType.Stretch,
+		ImageTransparency = 0.45,
 		ZIndex = 1,
 	})
 
-	local root = create("Frame", {
+	local root = create("CanvasGroup", {
 		Name = "Window",
 		BackgroundColor3 = Theme.Background,
+		BackgroundTransparency = 0.18,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = size,
-		ClipsDescendants = true,
 		ZIndex = 2,
 		Parent = screen,
 	})
-	corner(root, 18)
-	local rootStroke = stroke(root, Theme.Accent, 1.4, 0.25)
+	corner(root, 22)
+	local rootStroke = stroke(root, Theme.Accent, 1.1, 0.42)
 	window.Root = root
 	window.Glow = glow
 
 	local scale = create("UIScale", { Scale = tonumber(opts.Scale) or 1, Parent = root })
 	window.Scale = scale
 
-	for _, spec in ipairs({
-		{ "CornerTL", UDim2.fromOffset(0, 0), Vector2.new(0, 0) },
-		{ "CornerTR", UDim2.new(1, 0, 0, 0), Vector2.new(1, 0) },
-		{ "CornerBL", UDim2.new(0, 0, 1, 0), Vector2.new(0, 1) },
-		{ "CornerBR", UDim2.new(1, 0, 1, 0), Vector2.new(1, 1) },
-	}) do
-		if asset(spec[1]) ~= "" then
-			image(root, asset(spec[1]), {
-				AnchorPoint = spec[3],
-				Position = spec[2],
-				Size = UDim2.fromOffset(120, 120),
-				ZIndex = 8,
-			})
-		end
-	end
-
 	local header = create("Frame", {
 		Name = "Header",
 		BackgroundColor3 = Theme.Header,
+		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, 78),
 		ZIndex = 3,
 		Parent = root,
@@ -374,6 +351,7 @@ function ZenithUI:CreateWindow(opts)
 		image(header, asset("HeaderSheen"), {
 			Size = UDim2.fromScale(1, 1),
 			ScaleType = Enum.ScaleType.Stretch,
+			ImageTransparency = 0.35,
 			ZIndex = 3,
 		})
 	end
@@ -470,6 +448,7 @@ function ZenithUI:CreateWindow(opts)
 	local sidebar = create("Frame", {
 		Name = "Sidebar",
 		BackgroundColor3 = Theme.Sidebar,
+		BackgroundTransparency = 0.2,
 		Size = UDim2.new(0, 176, 1, 0),
 		ZIndex = 3,
 		Parent = body,
@@ -703,21 +682,22 @@ function ZenithUI:CreateWindow(opts)
 			}
 			local frame = create("Frame", {
 				BackgroundColor3 = Theme.Card,
-				BackgroundTransparency = asset("CardFill") ~= "" and 1 or 0,
+				BackgroundTransparency = 0.22,
 				Size = UDim2.fromScale(1, 1),
 				LayoutOrder = #tab.Controls + 1,
 				ZIndex = 5,
 				Parent = grid,
 			})
+			corner(frame, 16)
+			stroke(frame, Theme.Stroke, 1, 0.45)
 			if asset("CardFill") ~= "" then
-				image(frame, asset("CardFill"), {
+				local fill = image(frame, asset("CardFill"), {
 					Size = UDim2.fromScale(1, 1),
 					ScaleType = Enum.ScaleType.Stretch,
+					ImageTransparency = 0.35,
 					ZIndex = 5,
 				})
-			else
-				corner(frame, 12)
-				stroke(frame, Theme.Stroke, 1, 0.2)
+				corner(fill, 16)
 			end
 			window:_bindTheme(frame, "BackgroundColor3", "Card")
 			local head = create("Frame", {
