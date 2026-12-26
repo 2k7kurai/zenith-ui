@@ -13,11 +13,9 @@ Roblox UI library.
 ## Load
 
 ```lua
-local ZenithUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/USER/zenith-ui/main/dist/ZenithUI.lua"))()
+local ZenithUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/2k7kurai/zenith-ui/main/dist/ZenithUI.lua"))()
 local Win = ZenithUI:CreateWindow({ Title = "ZENITH", Subtitle = "IMMORTAL" })
 ```
-
-Replace `USER` with the GitHub username after the repo is created.
 
 ## Upload
 
