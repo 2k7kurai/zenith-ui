@@ -882,11 +882,150 @@ function ZenithUI:CreateWindow(opts)
 	end
 	window.MiniLogoButton = mini
 
+	local cursorGui = create("ScreenGui", {
+		Name = "ZenithCursor",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		DisplayOrder = 200,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Enabled = false,
+		Parent = guiParent(),
+	})
+	maid:Give(cursorGui)
+	local cursor = create("Frame", {
+		Name = "Cursor",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(28, 28),
+		AnchorPoint = Vector2.new(0.12, 0.08),
+		ZIndex = 100,
+		Parent = cursorGui,
+	})
+	local cursorGlow = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.42, 0.42),
+		Size = UDim2.fromOffset(18, 18),
+		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 0.82,
+		BorderSizePixel = 0,
+		ZIndex = 100,
+		Parent = cursor,
+	})
+	corner(cursorGlow, 20)
+	local cursorRing = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.42, 0.42),
+		Size = UDim2.fromOffset(12, 12),
+		BackgroundTransparency = 1,
+		ZIndex = 101,
+		Parent = cursor,
+	})
+	corner(cursorRing, 20)
+	stroke(cursorRing, Theme.Accent, 1.6, 0.05)
+	local cursorBead = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.42, 0.42),
+		Size = UDim2.fromOffset(3, 3),
+		BackgroundColor3 = Theme.Text,
+		BorderSizePixel = 0,
+		ZIndex = 102,
+		Parent = cursor,
+	})
+	corner(cursorBead, 4)
+	local cursorTip = create("Frame", {
+		Size = UDim2.fromOffset(9, 9),
+		Position = UDim2.fromOffset(1, 1),
+		Rotation = 45,
+		BackgroundColor3 = Theme.Accent,
+		BorderSizePixel = 0,
+		ZIndex = 103,
+		Parent = cursor,
+	})
+	stroke(cursorTip, Theme.Text, 1, 0.25)
+
+	local cursorActive = false
+	local savedMouseBehavior
+	local savedMouseIcon
+	local savedCameraMode
+	local function restoreCursor()
+		cursorActive = false
+		cursorGui.Enabled = false
+		if savedMouseBehavior ~= nil then
+			pcall(function()
+				UserInputService.MouseBehavior = savedMouseBehavior
+			end)
+			savedMouseBehavior = nil
+		end
+		if savedMouseIcon ~= nil then
+			pcall(function()
+				UserInputService.MouseIconEnabled = savedMouseIcon
+			end)
+			savedMouseIcon = nil
+		else
+			pcall(function()
+				UserInputService.MouseIconEnabled = true
+			end)
+		end
+		if savedCameraMode ~= nil and LocalPlayer then
+			pcall(function()
+				LocalPlayer.CameraMode = savedCameraMode
+			end)
+			savedCameraMode = nil
+		end
+	end
+	local function setCursorActive(active)
+		if active then
+			if not cursorActive then
+				savedMouseBehavior = UserInputService.MouseBehavior
+				savedMouseIcon = UserInputService.MouseIconEnabled
+				if LocalPlayer then
+					savedCameraMode = LocalPlayer.CameraMode
+				end
+				cursorActive = true
+				cursorGui.Enabled = true
+			end
+			pcall(function()
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				UserInputService.MouseIconEnabled = false
+				if LocalPlayer and LocalPlayer.CameraMode ~= Enum.CameraMode.Classic then
+					LocalPlayer.CameraMode = Enum.CameraMode.Classic
+				end
+			end)
+		elseif cursorActive then
+			restoreCursor()
+		end
+	end
+	maid:Give(function()
+		restoreCursor()
+	end)
+	maid:Give(RunService.RenderStepped:Connect(function()
+		local open = window.Visible or mini.Visible
+		if open ~= cursorActive then
+			setCursorActive(open)
+		end
+		if not cursorActive then
+			return
+		end
+		if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default or UserInputService.MouseIconEnabled then
+			pcall(function()
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				UserInputService.MouseIconEnabled = false
+			end)
+		end
+		if LocalPlayer and LocalPlayer.CameraMode ~= Enum.CameraMode.Classic then
+			pcall(function()
+				LocalPlayer.CameraMode = Enum.CameraMode.Classic
+			end)
+		end
+		local mouse = UserInputService:GetMouseLocation()
+		cursor.Position = UDim2.fromOffset(mouse.X, mouse.Y)
+	end))
+
 	local function refreshChrome()
 		root.Visible = window.Visible
 		notifyHost.Visible = window.Visible
 		mini.Visible = (not window.Visible) and window.MiniLogo
 		grip.Visible = window.Visible and not minimized
+		setCursorActive(window.Visible or mini.Visible)
 	end
 
 	function window:SetVisible(on)
@@ -2061,6 +2200,7 @@ function ZenithUI:CreateWindow(opts)
 		maid:Give(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitScale))
 	end
 
+	setCursorActive(true)
 	table.insert(ZenithUI.Windows, window)
 	return window
 end
