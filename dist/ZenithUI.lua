@@ -390,7 +390,8 @@ function ZenithUI:CreateWindow(opts)
 
 	local titleText = tostring(opts.Title or "ZENITH")
 	local subtitleText = tostring(opts.Subtitle or "IMMORTAL")
-	local size = opts.Size or UDim2.fromOffset(940, 528)
+	local size = opts.Size or UDim2.fromOffset(780, 468)
+	local headerHeight = 56
 
 	local screen = create("ScreenGui", {
 		Name = "ZenithImmortalUI",
@@ -419,6 +420,14 @@ function ZenithUI:CreateWindow(opts)
 	})
 	ZenithUI._notifyHost = notifyHost
 
+	local overlay = create("Frame", {
+		Name = "Overlay",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 80,
+		Parent = screen,
+	})
+
 	local root = create("CanvasGroup", {
 		Name = "Window",
 		BackgroundColor3 = Theme.Background,
@@ -440,7 +449,7 @@ function ZenithUI:CreateWindow(opts)
 		Name = "Header",
 		BackgroundColor3 = Theme.Header,
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 78),
+		Size = UDim2.new(1, 0, 0, headerHeight),
 		ZIndex = 3,
 		Parent = root,
 	})
@@ -463,25 +472,25 @@ function ZenithUI:CreateWindow(opts)
 
 	if asset("LogoMark") ~= "" then
 		image(header, asset("LogoMark"), {
-			Position = UDim2.fromOffset(18, 12),
-			Size = UDim2.fromOffset(54, 54),
+			Position = UDim2.fromOffset(14, 9),
+			Size = UDim2.fromOffset(38, 38),
 			ZIndex = 5,
 		})
 	end
 	if asset("Wordmark") ~= "" then
 		image(header, asset("Wordmark"), {
-			Position = UDim2.fromOffset(76, 10),
-			Size = UDim2.fromOffset(248, 60),
+			Position = UDim2.fromOffset(54, 6),
+			Size = UDim2.fromOffset(188, 44),
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 5,
 		})
 	else
 		create("TextLabel", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(82, 16),
-			Size = UDim2.fromOffset(220, 28),
+			Position = UDim2.fromOffset(58, 8),
+			Size = UDim2.fromOffset(200, 22),
 			Font = FONT_BOLD,
-			TextSize = 24,
+			TextSize = 18,
 			TextColor3 = Theme.Text,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Text = titleText,
@@ -490,7 +499,7 @@ function ZenithUI:CreateWindow(opts)
 		})
 		create("TextLabel", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(84, 44),
+			Position = UDim2.fromOffset(58, 30),
 			Size = UDim2.fromOffset(220, 16),
 			Font = FONT,
 			TextSize = 12,
@@ -536,8 +545,8 @@ function ZenithUI:CreateWindow(opts)
 	local body = create("Frame", {
 		Name = "Body",
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(0, 78),
-		Size = UDim2.new(1, 0, 1, -78),
+		Position = UDim2.fromOffset(0, headerHeight),
+		Size = UDim2.new(1, 0, 1, -headerHeight),
 		ZIndex = 3,
 		Parent = root,
 	})
@@ -721,7 +730,7 @@ function ZenithUI:CreateWindow(opts)
 		body.Visible = not minimized
 		grip.Visible = not minimized
 		if minimized then
-			tween(root, TweenInfo.new(0.18), { Size = UDim2.fromOffset(fullSize.X.Offset, 78) })
+			tween(root, TweenInfo.new(0.18), { Size = UDim2.fromOffset(fullSize.X.Offset, headerHeight) })
 		else
 			tween(root, TweenInfo.new(0.18), { Size = fullSize })
 		end
@@ -1093,6 +1102,7 @@ function ZenithUI:CreateWindow(opts)
 					TextSize = 13,
 					TextColor3 = Theme.Text,
 					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
 					Text = tostring(toggleOpts.Name or flag),
 					ZIndex = 7,
 					Parent = row,
@@ -1276,6 +1286,7 @@ function ZenithUI:CreateWindow(opts)
 					Font = FONT,
 					TextSize = 13,
 					TextColor3 = Theme.Text,
+					TextTruncate = Enum.TextTruncate.AtEnd,
 					Text = tostring(buttonOpts.Name or "Button"),
 					LayoutOrder = nextOrder(),
 					ZIndex = 7,
@@ -1384,6 +1395,13 @@ function ZenithUI:CreateWindow(opts)
 					end
 				end
 				refreshLabel()
+				maid:Give(page:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+					if menu then
+						menu:Destroy()
+						menu = nil
+						open = false
+					end
+				end))
 				maid:Give(row.MouseButton1Click:Connect(function()
 					open = not open
 					if menu then
@@ -1395,10 +1413,11 @@ function ZenithUI:CreateWindow(opts)
 					end
 					menu = create("Frame", {
 						BackgroundColor3 = Theme.Card,
-						Position = UDim2.new(0, 0, 1, 4),
-						Size = UDim2.new(1, 0, 0, math.max(#options, 1) * 24),
-						ZIndex = 20,
-						Parent = row,
+						BackgroundTransparency = 0.02,
+						Size = UDim2.fromOffset(row.AbsoluteSize.X, math.max(#options, 1) * 24),
+						Position = UDim2.fromOffset(row.AbsolutePosition.X, row.AbsolutePosition.Y + row.AbsoluteSize.Y + 4),
+						ZIndex = 90,
+						Parent = overlay,
 					})
 					corner(menu, 8)
 					stroke(menu, Theme.Stroke, 1, 0.2)
@@ -1411,7 +1430,7 @@ function ZenithUI:CreateWindow(opts)
 							TextSize = 12,
 							TextColor3 = isSelected(option) and Theme.Accent or Theme.Text,
 							Text = (multi and isSelected(option) and "✓  " or "") .. tostring(option),
-							ZIndex = 21,
+							ZIndex = 91,
 							Parent = menu,
 						})
 						item.MouseButton1Click:Connect(function()
@@ -1662,10 +1681,10 @@ function ZenithUI:CreateWindow(opts)
 						BackgroundColor3 = Theme.Card,
 						BackgroundTransparency = 0.04,
 						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, -8, 1, 4),
+						Position = UDim2.fromOffset(row.AbsolutePosition.X + row.AbsoluteSize.X, row.AbsolutePosition.Y + row.AbsoluteSize.Y + 4),
 						Size = UDim2.fromOffset(168, 92),
-						ZIndex = 30,
-						Parent = row,
+						ZIndex = 90,
+						Parent = overlay,
 					})
 					corner(panel, 10)
 					stroke(panel, Theme.Accent, 1, 0.4)
@@ -1772,11 +1791,13 @@ function ZenithUI:CreateWindow(opts)
 			function card:AddLabel(text)
 				local label = create("TextLabel", {
 					BackgroundTransparency = 1,
-					Size = UDim2.new(1, 0, 0, 20),
+					Size = UDim2.new(1, 0, 0, 18),
+					AutomaticSize = Enum.AutomaticSize.Y,
 					Font = FONT,
 					TextSize = 12,
 					TextColor3 = Theme.Muted,
 					TextXAlignment = Enum.TextXAlignment.Left,
+					TextWrapped = true,
 					Text = tostring(text or ""),
 					LayoutOrder = nextOrder(),
 					ZIndex = 7,
@@ -1934,7 +1955,7 @@ function ZenithUI:CreateWindow(opts)
 		local vp = cam.ViewportSize
 		local sx = vp.X / 1280
 		local sy = vp.Y / 720
-		window:SetScale(math.clamp(math.min(sx, sy), 0.72, 1.15))
+		window:SetScale(math.clamp(math.min(sx, sy) * 0.9, 0.68, 0.92))
 	end
 	fitScale()
 	if workspace.CurrentCamera then
