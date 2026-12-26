@@ -98,14 +98,6 @@ do
 			Win:SetScale(v / 100)
 		end,
 	})
-	card:AddToggle({
-		Name = "Mini Logo",
-		Flag = "ui_mini_logo",
-		Default = true,
-		Callback = function(on)
-			Win:SetMiniLogo(on)
-		end,
-	})
 end
 
 do

@@ -93,14 +93,6 @@ do
 	card:AddSlider({ Name = "Scale", Flag = "ui_scale", Min = 70, Max = 130, Default = 100, Callback = function(v)
 		Win:SetScale(v / 100)
 	end })
-	card:AddToggle({
-		Name = "Mini Logo",
-		Flag = "ui_mini_logo",
-		Default = true,
-		Callback = function(on)
-			Win:SetMiniLogo(on)
-		end,
-	})
 	card:AddDropdown({
 		Name = "Accent",
 		Flag = "ui_accent",

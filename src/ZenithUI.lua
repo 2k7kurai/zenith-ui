@@ -286,16 +286,6 @@ function ZenithUI:CreateWindow(opts)
 	})
 	ZenithUI._notifyHost = notifyHost
 
-	local glow = image(screen, asset("WindowGlow"), {
-		Name = "WindowGlow",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(980, 568),
-		ScaleType = Enum.ScaleType.Stretch,
-		ImageTransparency = 0.45,
-		ZIndex = 1,
-	})
-
 	local root = create("CanvasGroup", {
 		Name = "Window",
 		BackgroundColor3 = Theme.Background,
@@ -309,7 +299,6 @@ function ZenithUI:CreateWindow(opts)
 	corner(root, 22)
 	local rootStroke = stroke(root, Theme.Accent, 1.1, 0.42)
 	window.Root = root
-	window.Glow = glow
 
 	local scale = create("UIScale", { Scale = tonumber(opts.Scale) or 1, Parent = root })
 	window.Scale = scale
@@ -474,10 +463,17 @@ function ZenithUI:CreateWindow(opts)
 	})
 	window.Content = content
 
+	local minimized = false
+	local fullSize = size
+	local resizing = false
+
 	do
 		local dragging = false
 		local dragStart, startPos
 		maid:Give(header.InputBegan:Connect(function(input)
+			if resizing then
+				return
+			end
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true
 				dragStart = input.Position
@@ -491,7 +487,6 @@ function ZenithUI:CreateWindow(opts)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				local delta = input.Position - dragStart
 				root.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-				glow.Position = root.Position
 			end
 		end))
 		maid:Give(UserInputService.InputEnded:Connect(function(input)
@@ -501,12 +496,78 @@ function ZenithUI:CreateWindow(opts)
 		end))
 	end
 
-	local minimized = false
-	local fullSize = size
+	local grip = create("TextButton", {
+		Name = "Resize",
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -4, 1, -4),
+		Size = UDim2.fromOffset(18, 18),
+		Text = "",
+		ZIndex = 30,
+		Parent = root,
+	})
+	create("Frame", {
+		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -3, 1, -3),
+		Size = UDim2.fromOffset(10, 2),
+		ZIndex = 31,
+		Parent = grip,
+	})
+	create("Frame", {
+		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -3, 1, -3),
+		Size = UDim2.fromOffset(2, 10),
+		ZIndex = 31,
+		Parent = grip,
+	})
+
+	do
+		local resizeStart, startSize, startPos
+		maid:Give(grip.InputBegan:Connect(function(input)
+			if minimized then
+				return
+			end
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				resizing = true
+				resizeStart = input.Position
+				startSize = root.Size
+				startPos = root.Position
+			end
+		end))
+		maid:Give(UserInputService.InputChanged:Connect(function(input)
+			if not resizing then
+				return
+			end
+			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+				local s = math.max(scale.Scale, 0.01)
+				local delta = input.Position - resizeStart
+				local width = math.clamp(startSize.X.Offset + delta.X / s, 680, 1280)
+				local height = math.clamp(startSize.Y.Offset + delta.Y / s, 400, 860)
+				local dw = (width - startSize.X.Offset) * s
+				local dh = (height - startSize.Y.Offset) * s
+				root.Size = UDim2.fromOffset(width, height)
+				root.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + dw * 0.5, startPos.Y.Scale, startPos.Y.Offset + dh * 0.5)
+				fullSize = root.Size
+			end
+		end))
+		maid:Give(UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				resizing = false
+			end
+		end))
+	end
+
 	maid:Give(minBtn.MouseButton1Click:Connect(function()
 		minimized = not minimized
 		body.Visible = not minimized
-		glow.Visible = window.Visible and not minimized
+		grip.Visible = not minimized
 		if minimized then
 			tween(root, TweenInfo.new(0.18), { Size = UDim2.fromOffset(fullSize.X.Offset, 78) })
 		else
@@ -559,9 +620,9 @@ function ZenithUI:CreateWindow(opts)
 
 	local function refreshChrome()
 		root.Visible = window.Visible
-		glow.Visible = window.Visible and not minimized
 		notifyHost.Visible = window.Visible
 		mini.Visible = (not window.Visible) and window.MiniLogo
+		grip.Visible = window.Visible and not minimized
 	end
 
 	function window:SetVisible(on)
@@ -579,9 +640,40 @@ function ZenithUI:CreateWindow(opts)
 		refreshChrome()
 	end
 
-	maid:Give(mini.MouseButton1Click:Connect(function()
-		window:SetVisible(true)
-	end))
+	do
+		local miniDragging = false
+		local miniMoved = false
+		local miniStart, miniPos
+		maid:Give(mini.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				miniDragging = true
+				miniMoved = false
+				miniStart = input.Position
+				miniPos = mini.Position
+			end
+		end))
+		maid:Give(UserInputService.InputChanged:Connect(function(input)
+			if not miniDragging then
+				return
+			end
+			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+				local delta = input.Position - miniStart
+				if delta.Magnitude > 4 then
+					miniMoved = true
+				end
+				mini.Position = UDim2.new(miniPos.X.Scale, miniPos.X.Offset + delta.X, miniPos.Y.Scale, miniPos.Y.Offset + delta.Y)
+			end
+		end))
+		maid:Give(UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			if miniDragging and not miniMoved then
+				window:SetVisible(true)
+			end
+			miniDragging = false
+		end))
+	end
 	maid:Give(UserInputService.InputBegan:Connect(function(input)
 		if input.KeyCode ~= Enum.KeyCode.RightShift then
 			return
@@ -684,15 +776,16 @@ function ZenithUI:CreateWindow(opts)
 			Visible = false,
 			ScrollBarThickness = 3,
 			ScrollBarImageColor3 = Theme.Accent,
+			ScrollBarImageTransparency = 0.35,
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ZIndex = 4,
 			Parent = content,
 		})
-		pad(page, 14, 14, 14, 14)
 		local grid = create("Frame", {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 0, 0),
+			Position = UDim2.fromOffset(14, 14),
+			Size = UDim2.new(1, -34, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			Parent = page,
 		})
@@ -794,7 +887,7 @@ function ZenithUI:CreateWindow(opts)
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Parent = list,
 			})
-			pad(list, 12, 4, 12, 6)
+			pad(list, 12, 4, 14, 6)
 			card.Frame = frame
 			card.List = list
 
@@ -832,7 +925,7 @@ function ZenithUI:CreateWindow(opts)
 				})
 				local switch = image(row, state and asset("ToggleOn") or asset("ToggleOff"), {
 					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, 0, 0.5, 0),
+					Position = UDim2.new(1, -2, 0.5, 0),
 					Size = UDim2.fromOffset(42, 20),
 					ScaleType = Enum.ScaleType.Fit,
 					ZIndex = 7,
@@ -878,9 +971,10 @@ function ZenithUI:CreateWindow(opts)
 					ZIndex = 7,
 					Parent = list,
 				})
-				create("TextLabel", {
+				local sliderLabel = create("TextLabel", {
 					BackgroundTransparency = 1,
-					Size = UDim2.new(0, 92, 1, 0),
+					Size = UDim2.new(0, 0, 1, 0),
+					AutomaticSize = Enum.AutomaticSize.X,
 					Font = FONT,
 					TextSize = 13,
 					TextColor3 = Theme.Text,
@@ -896,6 +990,15 @@ function ZenithUI:CreateWindow(opts)
 					ScaleType = Enum.ScaleType.Stretch,
 					ZIndex = 7,
 				})
+				local function placeSlider()
+					local s = math.max(scale.Scale, 0.01)
+					local labelW = math.max(64, math.ceil(sliderLabel.AbsoluteSize.X / s) + 10)
+					track.Position = UDim2.new(0, labelW, 0.5, 0)
+					track.Size = UDim2.new(1, -(labelW + 58), 0, 10)
+				end
+				maid:Give(sliderLabel:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeSlider))
+				maid:Give(row:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeSlider))
+				task.defer(placeSlider)
 				if asset("SliderTrack") == "" then
 					track.BackgroundTransparency = 0
 					track.BackgroundColor3 = Theme.ToggleOff
@@ -914,7 +1017,7 @@ function ZenithUI:CreateWindow(opts)
 				})
 				local pill = image(row, asset("ValuePill"), {
 					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, 0, 0.5, 0),
+					Position = UDim2.new(1, -2, 0.5, 0),
 					Size = UDim2.fromOffset(48, 22),
 					ScaleType = Enum.ScaleType.Stretch,
 					ZIndex = 7,
@@ -1126,6 +1229,17 @@ function ZenithUI:CreateWindow(opts)
 			window:SelectTab(tab.Name)
 		else
 			tab:_refresh()
+		end
+		if string.lower(tab.Name) == "ui" then
+			local uiCard = tab:AddCard("Window", asset("IconSliders"))
+			uiCard:AddToggle({
+				Name = "Mini Logo",
+				Flag = "ui_mini_logo",
+				Default = true,
+				Callback = function(on)
+					window:SetMiniLogo(on)
+				end,
+			})
 		end
 		return tab
 	end
