@@ -1,0 +1,292 @@
+{
+  "uploads": {
+    "backdrop.png": {
+      "id": "90088493700453",
+      "rbxassetid": "rbxassetid://90088493700453",
+      "name": "ZenithUI Backdrop",
+      "stem": "backdrop",
+      "imageId": "75058779766226",
+      "imageRbxassetid": "rbxassetid://75058779766226"
+    },
+    "card_fill.png": {
+      "id": "99582500296229",
+      "rbxassetid": "rbxassetid://99582500296229",
+      "name": "ZenithUI Card Fill",
+      "stem": "card_fill",
+      "imageId": "106172722769822",
+      "imageRbxassetid": "rbxassetid://106172722769822"
+    },
+    "close_chip.png": {
+      "id": "89935257860486",
+      "rbxassetid": "rbxassetid://89935257860486",
+      "name": "ZenithUI Close Chip",
+      "stem": "close_chip",
+      "imageId": "71474479321532",
+      "imageRbxassetid": "rbxassetid://71474479321532"
+    },
+    "corner_bl.png": {
+      "id": "134529371064738",
+      "rbxassetid": "rbxassetid://134529371064738",
+      "name": "ZenithUI Corner Bl",
+      "stem": "corner_bl",
+      "imageId": "128860888751103",
+      "imageRbxassetid": "rbxassetid://128860888751103"
+    },
+    "corner_br.png": {
+      "id": "130243435524881",
+      "rbxassetid": "rbxassetid://130243435524881",
+      "name": "ZenithUI Corner Br",
+      "stem": "corner_br",
+      "imageId": "123900312616464",
+      "imageRbxassetid": "rbxassetid://123900312616464"
+    },
+    "corner_tl.png": {
+      "id": "108614625663465",
+      "rbxassetid": "rbxassetid://108614625663465",
+      "name": "ZenithUI Corner Tl",
+      "stem": "corner_tl",
+      "imageId": "101483300477710",
+      "imageRbxassetid": "rbxassetid://101483300477710"
+    },
+    "corner_tr.png": {
+      "id": "93213447919963",
+      "rbxassetid": "rbxassetid://93213447919963",
+      "name": "ZenithUI Corner Tr",
+      "stem": "corner_tr",
+      "imageId": "132357056512046",
+      "imageRbxassetid": "rbxassetid://132357056512046"
+    },
+    "header_sheen.png": {
+      "id": "126431449446140",
+      "rbxassetid": "rbxassetid://126431449446140",
+      "name": "ZenithUI Header Sheen",
+      "stem": "header_sheen",
+      "imageId": "78101584736138",
+      "imageRbxassetid": "rbxassetid://78101584736138"
+    },
+    "icon_bell.png": {
+      "id": "120836246177527",
+      "rbxassetid": "rbxassetid://120836246177527",
+      "name": "ZenithUI Icon Bell",
+      "stem": "icon_bell",
+      "imageId": "73503503801940",
+      "imageRbxassetid": "rbxassetid://73503503801940"
+    },
+    "icon_check.png": {
+      "id": "98616184489449",
+      "rbxassetid": "rbxassetid://98616184489449",
+      "name": "ZenithUI Icon Check",
+      "stem": "icon_check",
+      "imageId": "71144199485516",
+      "imageRbxassetid": "rbxassetid://71144199485516"
+    },
+    "icon_close.png": {
+      "id": "116313041724606",
+      "rbxassetid": "rbxassetid://116313041724606",
+      "name": "ZenithUI Icon Close",
+      "stem": "icon_close",
+      "imageId": "86181014666158",
+      "imageRbxassetid": "rbxassetid://86181014666158"
+    },
+    "icon_crosshair.png": {
+      "id": "78837409994477",
+      "rbxassetid": "rbxassetid://78837409994477",
+      "name": "ZenithUI Icon Crosshair",
+      "stem": "icon_crosshair",
+      "imageId": "126485104221740",
+      "imageRbxassetid": "rbxassetid://126485104221740"
+    },
+    "icon_cube.png": {
+      "id": "109256202134717",
+      "rbxassetid": "rbxassetid://109256202134717",
+      "name": "ZenithUI Icon Cube",
+      "stem": "icon_cube",
+      "imageId": "75314487247901",
+      "imageRbxassetid": "rbxassetid://75314487247901"
+    },
+    "icon_eye.png": {
+      "id": "87936351201151",
+      "rbxassetid": "rbxassetid://87936351201151",
+      "name": "ZenithUI Icon Eye",
+      "stem": "icon_eye",
+      "imageId": "81472392591089",
+      "imageRbxassetid": "rbxassetid://81472392591089"
+    },
+    "icon_folder.png": {
+      "id": "102722193541954",
+      "rbxassetid": "rbxassetid://102722193541954",
+      "name": "ZenithUI Icon Folder",
+      "stem": "icon_folder",
+      "imageId": "120494392966217",
+      "imageRbxassetid": "rbxassetid://120494392966217"
+    },
+    "icon_gear.png": {
+      "id": "132003228126589",
+      "rbxassetid": "rbxassetid://132003228126589",
+      "name": "ZenithUI Icon Gear",
+      "stem": "icon_gear",
+      "imageId": "101255666421347",
+      "imageRbxassetid": "rbxassetid://101255666421347"
+    },
+    "icon_layers.png": {
+      "id": "114322146454489",
+      "rbxassetid": "rbxassetid://114322146454489",
+      "name": "ZenithUI Icon Layers",
+      "stem": "icon_layers",
+      "imageId": "111059336647695",
+      "imageRbxassetid": "rbxassetid://111059336647695"
+    },
+    "icon_minimize.png": {
+      "id": "129625346556058",
+      "rbxassetid": "rbxassetid://129625346556058",
+      "name": "ZenithUI Icon Minimize",
+      "stem": "icon_minimize",
+      "imageId": "89487370705405",
+      "imageRbxassetid": "rbxassetid://89487370705405"
+    },
+    "icon_palette.png": {
+      "id": "100327234876874",
+      "rbxassetid": "rbxassetid://100327234876874",
+      "name": "ZenithUI Icon Palette",
+      "stem": "icon_palette",
+      "imageId": "134873477538971",
+      "imageRbxassetid": "rbxassetid://134873477538971"
+    },
+    "icon_run.png": {
+      "id": "110042207073649",
+      "rbxassetid": "rbxassetid://110042207073649",
+      "name": "ZenithUI Icon Run",
+      "stem": "icon_run",
+      "imageId": "84194692042551",
+      "imageRbxassetid": "rbxassetid://84194692042551"
+    },
+    "icon_search.png": {
+      "id": "101447015896238",
+      "rbxassetid": "rbxassetid://101447015896238",
+      "name": "ZenithUI Icon Search",
+      "stem": "icon_search",
+      "imageId": "71923197569075",
+      "imageRbxassetid": "rbxassetid://71923197569075"
+    },
+    "icon_sliders.png": {
+      "id": "77410844589801",
+      "rbxassetid": "rbxassetid://77410844589801",
+      "name": "ZenithUI Icon Sliders",
+      "stem": "icon_sliders",
+      "imageId": "73994367635974",
+      "imageRbxassetid": "rbxassetid://73994367635974"
+    },
+    "icon_swords.png": {
+      "id": "84527017008725",
+      "rbxassetid": "rbxassetid://84527017008725",
+      "name": "ZenithUI Icon Swords",
+      "stem": "icon_swords",
+      "imageId": "90664492910850",
+      "imageRbxassetid": "rbxassetid://90664492910850"
+    },
+    "icon_user.png": {
+      "id": "93820803371336",
+      "rbxassetid": "rbxassetid://93820803371336",
+      "name": "ZenithUI Icon User",
+      "stem": "icon_user",
+      "imageId": "78074527051910",
+      "imageRbxassetid": "rbxassetid://78074527051910"
+    },
+    "logo_mark.png": {
+      "id": "88967137369464",
+      "rbxassetid": "rbxassetid://88967137369464",
+      "name": "ZenithUI Logo Mark",
+      "stem": "logo_mark",
+      "imageId": "117360968100013",
+      "imageRbxassetid": "rbxassetid://117360968100013"
+    },
+    "logo_watermark.png": {
+      "id": "130295513459349",
+      "rbxassetid": "rbxassetid://130295513459349",
+      "name": "ZenithUI Logo Watermark",
+      "stem": "logo_watermark",
+      "imageId": "102113056133261",
+      "imageRbxassetid": "rbxassetid://102113056133261"
+    },
+    "slider_fill.png": {
+      "id": "139094690478437",
+      "rbxassetid": "rbxassetid://139094690478437",
+      "name": "ZenithUI Slider Fill",
+      "stem": "slider_fill",
+      "imageId": "102390827546897",
+      "imageRbxassetid": "rbxassetid://102390827546897"
+    },
+    "slider_knob.png": {
+      "id": "103070669451719",
+      "rbxassetid": "rbxassetid://103070669451719",
+      "name": "ZenithUI Slider Knob",
+      "stem": "slider_knob",
+      "imageId": "116558938342326",
+      "imageRbxassetid": "rbxassetid://116558938342326"
+    },
+    "slider_track.png": {
+      "id": "79980940019846",
+      "rbxassetid": "rbxassetid://79980940019846",
+      "name": "ZenithUI Slider Track",
+      "stem": "slider_track",
+      "imageId": "127800852549010",
+      "imageRbxassetid": "rbxassetid://127800852549010"
+    },
+    "tab_active.png": {
+      "id": "131458626831390",
+      "rbxassetid": "rbxassetid://131458626831390",
+      "name": "ZenithUI Tab Active",
+      "stem": "tab_active",
+      "imageId": "111151748199295",
+      "imageRbxassetid": "rbxassetid://111151748199295"
+    },
+    "toggle_knob.png": {
+      "id": "138340792781903",
+      "rbxassetid": "rbxassetid://138340792781903",
+      "name": "ZenithUI Toggle Knob",
+      "stem": "toggle_knob",
+      "imageId": "112309511236913",
+      "imageRbxassetid": "rbxassetid://112309511236913"
+    },
+    "toggle_off.png": {
+      "id": "105074350937623",
+      "rbxassetid": "rbxassetid://105074350937623",
+      "name": "ZenithUI Toggle Off",
+      "stem": "toggle_off",
+      "imageId": "112578778054263",
+      "imageRbxassetid": "rbxassetid://112578778054263"
+    },
+    "toggle_on.png": {
+      "id": "100363075982124",
+      "rbxassetid": "rbxassetid://100363075982124",
+      "name": "ZenithUI Toggle On",
+      "stem": "toggle_on",
+      "imageId": "130312556653318",
+      "imageRbxassetid": "rbxassetid://130312556653318"
+    },
+    "value_pill.png": {
+      "id": "139737319637044",
+      "rbxassetid": "rbxassetid://139737319637044",
+      "name": "ZenithUI Value Pill",
+      "stem": "value_pill",
+      "imageId": "87095318790173",
+      "imageRbxassetid": "rbxassetid://87095318790173"
+    },
+    "window_glow.png": {
+      "id": "85626856419435",
+      "rbxassetid": "rbxassetid://85626856419435",
+      "name": "ZenithUI Window Glow",
+      "stem": "window_glow",
+      "imageId": "108215486299258",
+      "imageRbxassetid": "rbxassetid://108215486299258"
+    },
+    "wordmark.png": {
+      "id": "73003812707669",
+      "rbxassetid": "rbxassetid://73003812707669",
+      "name": "ZenithUI Wordmark",
+      "stem": "wordmark",
+      "imageId": "133608124914874",
+      "imageRbxassetid": "rbxassetid://133608124914874"
+    }
+  }
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenith Immortal UI Preview</title>
+  <style>
+    :root {
+      --bg: #05030e;
+      --win: #070510;
+      --card: #0a0814;
+      --text: #ece8f8;
+      --muted: #a8a0c4;
+      --accent: #8a4ee8;
+      --stroke: #30244e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #03020a; color: var(--text); font-family: "Segoe UI", Gotham, sans-serif; }
+    .stage {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      background: url("../assets/png/chrome/backdrop.png") center/cover no-repeat;
+    }
+    .window {
+      position: relative;
+      width: 940px;
+      height: 528px;
+      background: var(--win);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1.5px rgba(168,110,255,.55), 0 0 28px rgba(138,78,232,.45);
+    }
+    .glow {
+      position: absolute; inset: -18px;
+      background: url("../assets/png/chrome/window_glow.png") center/100% 100% no-repeat;
+      pointer-events: none;
+    }
+    .corner { position: absolute; width: 120px; height: 120px; pointer-events: none; z-index: 5; }
+    .tl { top: 0; left: 0; background: url("../assets/png/decor/corner_tl.png") center/contain no-repeat; }
+    .tr { top: 0; right: 0; background: url("../assets/png/decor/corner_tr.png") center/contain no-repeat; }
+    .bl { bottom: 0; left: 0; background: url("../assets/png/decor/corner_bl.png") center/contain no-repeat; }
+    .br { bottom: 0; right: 0; background: url("../assets/png/decor/corner_br.png") center/contain no-repeat; }
+    header {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      background: #05030c url("../assets/png/chrome/header_sheen.png") right/cover no-repeat;
+      border-bottom: 1px solid rgba(48,36,78,.8);
+    }
+    .logo { width: 58px; height: 58px; background: url("../assets/png/brand/logo_mark.png") center/contain no-repeat; }
+    .word { width: 248px; height: 62px; margin-left: 6px; background: url("../assets/png/brand/wordmark.png") left center/contain no-repeat; }
+    .chrome { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+    .min, .close { width: 28px; height: 28px; border: 0; background: transparent center/16px no-repeat; cursor: pointer; }
+    .min { background-image: url("../assets/png/icons/icon_minimize.png"); }
+    .close {
+      background-color: #120c20;
+      border: 1px solid #46306e;
+      border-radius: 8px;
+      background-image: url("../assets/png/icons/icon_close.png");
+      background-size: 12px;
+    }
+    .body { display: flex; height: calc(100% - 78px); }
+    aside {
+      width: 176px;
+      background: #06040e;
+      border-right: 1px solid rgba(48,36,78,.55);
+      padding: 12px 10px;
+      position: relative;
+    }
+    .tab {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      color: var(--muted);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .tab img { width: 22px; height: 22px; opacity: 1; filter: brightness(1.2); }
+    .tab.active {
+      color: #fff;
+      background: url("../assets/png/controls/tab_active.png") center/100% 100% no-repeat;
+    }
+    .watermark {
+      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+      width: 92px; height: 92px;
+      background: url("../assets/png/brand/logo_watermark.png") center/contain no-repeat;
+      opacity: .95;
+    }
+    main {
+      flex: 1;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+    .card {
+      background: url("../assets/png/chrome/card_fill.png") center/100% 100% no-repeat, var(--card);
+      border-radius: 12px;
+      padding: 8px 12px 10px;
+    }
+    .card h3 {
+      margin: 0;
+      height: 28px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 700;
+      border-bottom: 1px solid rgba(48,36,78,.55);
+    }
+    .card h3 img { width: 18px; height: 18px; filter: brightness(1.15); }
+    .row { height: 24px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .toggle { width: 42px; height: 20px; background: center/contain no-repeat; border: 0; cursor: pointer; }
+    .toggle.on { background-image: url("../assets/png/controls/toggle_on.png"); }
+    .toggle.off { background-image: url("../assets/png/controls/toggle_off.png"); }
+    .slider { display: flex; align-items: center; gap: 8px; height: 26px; font-size: 13px; }
+    .slider .name { width: 108px; }
+    .track {
+      flex: 1; height: 10px; position: relative;
+      background: url("../assets/png/controls/slider_track.png") center/100% 100% no-repeat;
+    }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; background: url("../assets/png/controls/slider_fill.png") left/100% 100% no-repeat; }
+    .knob {
+      position: absolute; top: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%);
+      background: url("../assets/png/controls/slider_knob.png") center/contain no-repeat;
+    }
+    .pill {
+      width: 48px; height: 22px; display: grid; place-items: center; font-size: 12px;
+      background: url("../assets/png/controls/value_pill.png") center/100% 100% no-repeat;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div style="position:relative">
+      <div class="glow"></div>
+      <div class="window">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <header>
+          <div class="logo"></div>
+          <div class="word"></div>
+          <div class="chrome">
+            <button class="min" aria-label="Minimize"></button>
+            <button class="close" aria-label="Close"></button>
+          </div>
+        </header>
+        <div class="body">
+          <aside>
+            <div class="tab active"><img src="../assets/png/icons/icon_crosshair.png" alt="">Combat</div>
+            <div class="tab"><img src="../assets/png/icons/icon_user.png" alt="">Visuals</div>
+            <div class="tab"><img src="../assets/png/icons/icon_gear.png" alt="">Movement</div>
+            <div class="tab"><img src="../assets/png/icons/icon_cube.png" alt="">Misc</div>
+            <div class="tab"><img src="../assets/png/icons/icon_layers.png" alt="">World</div>
+            <div class="tab"><img src="../assets/png/icons/icon_palette.png" alt="">UI</div>
+            <div class="tab"><img src="../assets/png/icons/icon_sliders.png" alt="">Settings</div>
+            <div class="watermark"></div>
+          </aside>
+          <main>
+            <section class="card">
+              <h3><img src="../assets/png/icons/icon_swords.png" alt="">Combat</h3>
+              <div class="row"><span>Aimbot</span><button class="toggle on"></button></div>
+              <div class="row"><span>Silent Aim</span><button class="toggle off"></button></div>
+              <div class="row"><span>Auto Shoot</span><button class="toggle on"></button></div>
+              <div class="row"><span>Triggerbot</span><button class="toggle off"></button></div>
+              <div class="slider"><span class="name">FOV</span><div class="track"><div class="fill" style="width:61%"></div><div class="knob" style="left:61%"></div></div><div class="pill">110</div></div>
+              <div class="slider"><span class="name">Smoothness</span><div class="track"><div class="fill" style="width:25%"></div><div class="knob" style="left:25%"></div></div><div class="pill">25</div></div>
+            </section>
+            <section class="card">
+              <h3><img src="../assets/png/icons/icon_eye.png" alt="">Visuals</h3>
+              <div class="row"><span>ESP</span><button class="toggle on"></button></div>
+              <div class="row"><span>Boxes</span><button class="toggle on"></button></div>
+              <div class="row"><span>Health Bars</span><button class="toggle on"></button></div>
+              <div class="row"><span>Names</span><button class="toggle on"></button></div>
+              <div class="row"><span>Tracers</span><button class="toggle off"></button></div>
+              <div class="slider"><span class="name">Render Distance</span><div class="track"><div class="fill" style="width:50%"></div><div class="knob" style="left:50%"></div></div><div class="pill">500</div></div>
+            </section>
+            <section class="card">
+              <h3><img src="../assets/png/icons/icon_run.png" alt="">Movement</h3>
+              <div class="row"><span>Auto Sprint</span><button class="toggle on"></button></div>
+              <div class="row"><span>Bunny Hop</span><button class="toggle on"></button></div>
+              <div class="row"><span>Strafe Assist</span><button class="toggle off"></button></div>
+              <div class="row"><span>No Slow</span><button class="toggle on"></button></div>
+            </section>
+            <section class="card">
+              <h3><img src="../assets/png/icons/icon_cube.png" alt="">Misc</h3>
+              <div class="row"><span>Anti AFK</span><button class="toggle on"></button></div>
+              <div class="row"><span>Chat Bypass</span><button class="toggle off"></button></div>
+              <div class="row"><span>FPS Boost</span><button class="toggle on"></button></div>
+              <div class="row"><span>Better Tooltips</span><button class="toggle on"></button></div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("on");
+        btn.classList.toggle("off");
+      });
+    });
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

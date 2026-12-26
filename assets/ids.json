@@ -1,0 +1,182 @@
+{
+  "backdrop.png": {
+    "decalId": "90088493700453",
+    "imageId": "75058779766226",
+    "rbxassetid": "rbxassetid://75058779766226"
+  },
+  "card_fill.png": {
+    "decalId": "99582500296229",
+    "imageId": "106172722769822",
+    "rbxassetid": "rbxassetid://106172722769822"
+  },
+  "close_chip.png": {
+    "decalId": "89935257860486",
+    "imageId": "71474479321532",
+    "rbxassetid": "rbxassetid://71474479321532"
+  },
+  "corner_bl.png": {
+    "decalId": "134529371064738",
+    "imageId": "128860888751103",
+    "rbxassetid": "rbxassetid://128860888751103"
+  },
+  "corner_br.png": {
+    "decalId": "130243435524881",
+    "imageId": "123900312616464",
+    "rbxassetid": "rbxassetid://123900312616464"
+  },
+  "corner_tl.png": {
+    "decalId": "108614625663465",
+    "imageId": "101483300477710",
+    "rbxassetid": "rbxassetid://101483300477710"
+  },
+  "corner_tr.png": {
+    "decalId": "93213447919963",
+    "imageId": "132357056512046",
+    "rbxassetid": "rbxassetid://132357056512046"
+  },
+  "header_sheen.png": {
+    "decalId": "126431449446140",
+    "imageId": "78101584736138",
+    "rbxassetid": "rbxassetid://78101584736138"
+  },
+  "icon_bell.png": {
+    "decalId": "120836246177527",
+    "imageId": "73503503801940",
+    "rbxassetid": "rbxassetid://73503503801940"
+  },
+  "icon_check.png": {
+    "decalId": "98616184489449",
+    "imageId": "71144199485516",
+    "rbxassetid": "rbxassetid://71144199485516"
+  },
+  "icon_close.png": {
+    "decalId": "116313041724606",
+    "imageId": "86181014666158",
+    "rbxassetid": "rbxassetid://86181014666158"
+  },
+  "icon_crosshair.png": {
+    "decalId": "78837409994477",
+    "imageId": "126485104221740",
+    "rbxassetid": "rbxassetid://126485104221740"
+  },
+  "icon_cube.png": {
+    "decalId": "109256202134717",
+    "imageId": "75314487247901",
+    "rbxassetid": "rbxassetid://75314487247901"
+  },
+  "icon_eye.png": {
+    "decalId": "87936351201151",
+    "imageId": "81472392591089",
+    "rbxassetid": "rbxassetid://81472392591089"
+  },
+  "icon_folder.png": {
+    "decalId": "102722193541954",
+    "imageId": "120494392966217",
+    "rbxassetid": "rbxassetid://120494392966217"
+  },
+  "icon_gear.png": {
+    "decalId": "132003228126589",
+    "imageId": "101255666421347",
+    "rbxassetid": "rbxassetid://101255666421347"
+  },
+  "icon_layers.png": {
+    "decalId": "114322146454489",
+    "imageId": "111059336647695",
+    "rbxassetid": "rbxassetid://111059336647695"
+  },
+  "icon_minimize.png": {
+    "decalId": "129625346556058",
+    "imageId": "89487370705405",
+    "rbxassetid": "rbxassetid://89487370705405"
+  },
+  "icon_palette.png": {
+    "decalId": "100327234876874",
+    "imageId": "134873477538971",
+    "rbxassetid": "rbxassetid://134873477538971"
+  },
+  "icon_run.png": {
+    "decalId": "110042207073649",
+    "imageId": "84194692042551",
+    "rbxassetid": "rbxassetid://84194692042551"
+  },
+  "icon_search.png": {
+    "decalId": "101447015896238",
+    "imageId": "71923197569075",
+    "rbxassetid": "rbxassetid://71923197569075"
+  },
+  "icon_sliders.png": {
+    "decalId": "77410844589801",
+    "imageId": "73994367635974",
+    "rbxassetid": "rbxassetid://73994367635974"
+  },
+  "icon_swords.png": {
+    "decalId": "84527017008725",
+    "imageId": "90664492910850",
+    "rbxassetid": "rbxassetid://90664492910850"
+  },
+  "icon_user.png": {
+    "decalId": "93820803371336",
+    "imageId": "78074527051910",
+    "rbxassetid": "rbxassetid://78074527051910"
+  },
+  "logo_mark.png": {
+    "decalId": "88967137369464",
+    "imageId": "117360968100013",
+    "rbxassetid": "rbxassetid://117360968100013"
+  },
+  "logo_watermark.png": {
+    "decalId": "130295513459349",
+    "imageId": "102113056133261",
+    "rbxassetid": "rbxassetid://102113056133261"
+  },
+  "slider_fill.png": {
+    "decalId": "139094690478437",
+    "imageId": "102390827546897",
+    "rbxassetid": "rbxassetid://102390827546897"
+  },
+  "slider_knob.png": {
+    "decalId": "103070669451719",
+    "imageId": "116558938342326",
+    "rbxassetid": "rbxassetid://116558938342326"
+  },
+  "slider_track.png": {
+    "decalId": "79980940019846",
+    "imageId": "127800852549010",
+    "rbxassetid": "rbxassetid://127800852549010"
+  },
+  "tab_active.png": {
+    "decalId": "131458626831390",
+    "imageId": "111151748199295",
+    "rbxassetid": "rbxassetid://111151748199295"
+  },
+  "toggle_knob.png": {
+    "decalId": "138340792781903",
+    "imageId": "112309511236913",
+    "rbxassetid": "rbxassetid://112309511236913"
+  },
+  "toggle_off.png": {
+    "decalId": "105074350937623",
+    "imageId": "112578778054263",
+    "rbxassetid": "rbxassetid://112578778054263"
+  },
+  "toggle_on.png": {
+    "decalId": "100363075982124",
+    "imageId": "130312556653318",
+    "rbxassetid": "rbxassetid://130312556653318"
+  },
+  "value_pill.png": {
+    "decalId": "139737319637044",
+    "imageId": "87095318790173",
+    "rbxassetid": "rbxassetid://87095318790173"
+  },
+  "window_glow.png": {
+    "decalId": "85626856419435",
+    "imageId": "108215486299258",
+    "rbxassetid": "rbxassetid://108215486299258"
+  },
+  "wordmark.png": {
+    "decalId": "73003812707669",
+    "imageId": "133608124914874",
+    "rbxassetid": "rbxassetid://133608124914874"
+  }
+}

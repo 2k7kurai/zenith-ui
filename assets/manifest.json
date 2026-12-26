@@ -1,0 +1,292 @@
+{
+  "assets": [
+    {
+      "name": "logo_mark",
+      "file": "logo_mark.png",
+      "local_path": "assets/png/brand/logo_mark.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Header Z mark"
+    },
+    {
+      "name": "logo_watermark",
+      "file": "logo_watermark.png",
+      "local_path": "assets/png/brand/logo_watermark.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Sidebar watermark"
+    },
+    {
+      "name": "wordmark",
+      "file": "wordmark.png",
+      "local_path": "assets/png/brand/wordmark.png",
+      "width": 512,
+      "height": 128,
+      "purpose": "ZENITH IMMORTAL wordmark"
+    },
+    {
+      "name": "icon_crosshair",
+      "file": "icon_crosshair.png",
+      "local_path": "assets/png/icons/icon_crosshair.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Combat tab icon"
+    },
+    {
+      "name": "icon_user",
+      "file": "icon_user.png",
+      "local_path": "assets/png/icons/icon_user.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Visuals tab icon"
+    },
+    {
+      "name": "icon_gear",
+      "file": "icon_gear.png",
+      "local_path": "assets/png/icons/icon_gear.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Movement tab icon"
+    },
+    {
+      "name": "icon_cube",
+      "file": "icon_cube.png",
+      "local_path": "assets/png/icons/icon_cube.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Misc tab/card icon"
+    },
+    {
+      "name": "icon_layers",
+      "file": "icon_layers.png",
+      "local_path": "assets/png/icons/icon_layers.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "World tab icon"
+    },
+    {
+      "name": "icon_palette",
+      "file": "icon_palette.png",
+      "local_path": "assets/png/icons/icon_palette.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "UI tab icon"
+    },
+    {
+      "name": "icon_sliders",
+      "file": "icon_sliders.png",
+      "local_path": "assets/png/icons/icon_sliders.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Settings tab icon"
+    },
+    {
+      "name": "icon_swords",
+      "file": "icon_swords.png",
+      "local_path": "assets/png/icons/icon_swords.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Combat card icon"
+    },
+    {
+      "name": "icon_eye",
+      "file": "icon_eye.png",
+      "local_path": "assets/png/icons/icon_eye.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Visuals card icon"
+    },
+    {
+      "name": "icon_run",
+      "file": "icon_run.png",
+      "local_path": "assets/png/icons/icon_run.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Movement card icon"
+    },
+    {
+      "name": "icon_minimize",
+      "file": "icon_minimize.png",
+      "local_path": "assets/png/icons/icon_minimize.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Window minimize"
+    },
+    {
+      "name": "icon_close",
+      "file": "icon_close.png",
+      "local_path": "assets/png/icons/icon_close.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Window close"
+    },
+    {
+      "name": "icon_check",
+      "file": "icon_check.png",
+      "local_path": "assets/png/icons/icon_check.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Checkbox / confirm"
+    },
+    {
+      "name": "icon_search",
+      "file": "icon_search.png",
+      "local_path": "assets/png/icons/icon_search.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Search field"
+    },
+    {
+      "name": "icon_folder",
+      "file": "icon_folder.png",
+      "local_path": "assets/png/icons/icon_folder.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Config / files"
+    },
+    {
+      "name": "icon_bell",
+      "file": "icon_bell.png",
+      "local_path": "assets/png/icons/icon_bell.png",
+      "width": 128,
+      "height": 128,
+      "purpose": "Notifications"
+    },
+    {
+      "name": "toggle_on",
+      "file": "toggle_on.png",
+      "local_path": "assets/png/controls/toggle_on.png",
+      "width": 88,
+      "height": 40,
+      "purpose": "Toggle on"
+    },
+    {
+      "name": "toggle_off",
+      "file": "toggle_off.png",
+      "local_path": "assets/png/controls/toggle_off.png",
+      "width": 88,
+      "height": 40,
+      "purpose": "Toggle off"
+    },
+    {
+      "name": "toggle_knob",
+      "file": "toggle_knob.png",
+      "local_path": "assets/png/controls/toggle_knob.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Toggle knob"
+    },
+    {
+      "name": "slider_knob",
+      "file": "slider_knob.png",
+      "local_path": "assets/png/controls/slider_knob.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Slider knob"
+    },
+    {
+      "name": "slider_track",
+      "file": "slider_track.png",
+      "local_path": "assets/png/controls/slider_track.png",
+      "width": 256,
+      "height": 16,
+      "purpose": "Slider track"
+    },
+    {
+      "name": "slider_fill",
+      "file": "slider_fill.png",
+      "local_path": "assets/png/controls/slider_fill.png",
+      "width": 256,
+      "height": 16,
+      "purpose": "Slider fill"
+    },
+    {
+      "name": "value_pill",
+      "file": "value_pill.png",
+      "local_path": "assets/png/controls/value_pill.png",
+      "width": 72,
+      "height": 36,
+      "purpose": "Slider value box"
+    },
+    {
+      "name": "tab_active",
+      "file": "tab_active.png",
+      "local_path": "assets/png/controls/tab_active.png",
+      "width": 256,
+      "height": 72,
+      "purpose": "Selected sidebar tab"
+    },
+    {
+      "name": "close_chip",
+      "file": "close_chip.png",
+      "local_path": "assets/png/controls/close_chip.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Close button plate"
+    },
+    {
+      "name": "window_glow",
+      "file": "window_glow.png",
+      "local_path": "assets/png/chrome/window_glow.png",
+      "width": 1024,
+      "height": 640,
+      "purpose": "Window outer glow"
+    },
+    {
+      "name": "backdrop",
+      "file": "backdrop.png",
+      "local_path": "assets/png/chrome/backdrop.png",
+      "width": 1600,
+      "height": 900,
+      "purpose": "Atmospheric backdrop"
+    },
+    {
+      "name": "card_fill",
+      "file": "card_fill.png",
+      "local_path": "assets/png/chrome/card_fill.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Card panel fill"
+    },
+    {
+      "name": "header_sheen",
+      "file": "header_sheen.png",
+      "local_path": "assets/png/chrome/header_sheen.png",
+      "width": 512,
+      "height": 96,
+      "purpose": "Header diagonal sheen"
+    },
+    {
+      "name": "corner_tl",
+      "file": "corner_tl.png",
+      "local_path": "assets/png/decor/corner_tl.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Top-left corner accent"
+    },
+    {
+      "name": "corner_tr",
+      "file": "corner_tr.png",
+      "local_path": "assets/png/decor/corner_tr.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Top-right corner accent"
+    },
+    {
+      "name": "corner_bl",
+      "file": "corner_bl.png",
+      "local_path": "assets/png/decor/corner_bl.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Bottom-left corner accent"
+    },
+    {
+      "name": "corner_br",
+      "file": "corner_br.png",
+      "local_path": "assets/png/decor/corner_br.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "Bottom-right corner accent"
+    }
+  ]
+}

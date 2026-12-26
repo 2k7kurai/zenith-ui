@@ -1,0 +1,8 @@
+tools/decal_upload.env
+**/__pycache__/
+*.pyc
+assets/_upload_stage/upload_log.txt
+assets/_ref_crops/
+assets/_inspect/
+tools/_*.py
+.DS_Store

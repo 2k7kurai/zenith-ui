@@ -1,0 +1,1182 @@
+local Assets = {
+	LogoMark = "rbxassetid://117360968100013",
+	LogoWatermark = "rbxassetid://102113056133261",
+	Wordmark = "rbxassetid://133608124914874",
+	IconCrosshair = "rbxassetid://126485104221740",
+	IconUser = "rbxassetid://78074527051910",
+	IconGear = "rbxassetid://101255666421347",
+	IconCube = "rbxassetid://75314487247901",
+	IconLayers = "rbxassetid://111059336647695",
+	IconPalette = "rbxassetid://134873477538971",
+	IconSliders = "rbxassetid://73994367635974",
+	IconSwords = "rbxassetid://90664492910850",
+	IconEye = "rbxassetid://81472392591089",
+	IconRun = "rbxassetid://84194692042551",
+	IconMinimize = "rbxassetid://89487370705405",
+	IconClose = "rbxassetid://86181014666158",
+	IconCheck = "rbxassetid://71144199485516",
+	IconSearch = "rbxassetid://71923197569075",
+	IconFolder = "rbxassetid://120494392966217",
+	IconBell = "rbxassetid://73503503801940",
+	ToggleOn = "rbxassetid://130312556653318",
+	ToggleOff = "rbxassetid://112578778054263",
+	ToggleKnob = "rbxassetid://112309511236913",
+	SliderKnob = "rbxassetid://116558938342326",
+	SliderTrack = "rbxassetid://127800852549010",
+	SliderFill = "rbxassetid://102390827546897",
+	ValuePill = "rbxassetid://87095318790173",
+	TabActive = "rbxassetid://111151748199295",
+	CloseChip = "rbxassetid://71474479321532",
+	WindowGlow = "rbxassetid://108215486299258",
+	Backdrop = "rbxassetid://75058779766226",
+	CardFill = "rbxassetid://106172722769822",
+	HeaderSheen = "rbxassetid://78101584736138",
+	CornerTL = "rbxassetid://101483300477710",
+	CornerTR = "rbxassetid://132357056512046",
+	CornerBL = "rbxassetid://128860888751103",
+	CornerBR = "rbxassetid://123900312616464",
+}
+
+local ZenithUI = {}
+ZenithUI.Version = "1.0.0"
+ZenithUI.Flags = {}
+ZenithUI.Windows = {}
+
+ZenithUI.Assets = Assets
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+
+local Theme = {
+	Background = Color3.fromRGB(7, 5, 16),
+	Sidebar = Color3.fromRGB(6, 4, 14),
+	Card = Color3.fromRGB(10, 8, 20),
+	Header = Color3.fromRGB(5, 3, 12),
+	Stroke = Color3.fromRGB(48, 36, 78),
+	Accent = Color3.fromRGB(138, 78, 232),
+	AccentDeep = Color3.fromRGB(92, 36, 196),
+	Text = Color3.fromRGB(236, 232, 248),
+	Muted = Color3.fromRGB(168, 160, 196),
+	ToggleOff = Color3.fromRGB(28, 22, 48),
+	Danger = Color3.fromRGB(214, 92, 128),
+}
+
+local FONT = Enum.Font.GothamMedium
+local FONT_BOLD = Enum.Font.GothamBold
+
+local function copyTheme()
+	local out = {}
+	for key, value in pairs(Theme) do
+		out[key] = value
+	end
+	return out
+end
+
+local function asset(name)
+	local value = Assets[name]
+	if type(value) == "string" then
+		return value
+	end
+	return ""
+end
+
+local function guiParent()
+	if typeof(gethui) == "function" then
+		local ok, hidden = pcall(gethui)
+		if ok and hidden then
+			return hidden
+		end
+	end
+	local okCore, core = pcall(function()
+		return game:GetService("CoreGui")
+	end)
+	if okCore and core then
+		local probe = Instance.new("Folder")
+		local inserted = pcall(function()
+			probe.Parent = core
+		end)
+		probe:Destroy()
+		if inserted then
+			return core
+		end
+	end
+	if LocalPlayer then
+		return LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:WaitForChild("PlayerGui")
+	end
+	return game:GetService("StarterGui")
+end
+
+local Maid = {}
+Maid.__index = Maid
+
+function Maid.new()
+	return setmetatable({ _tasks = {} }, Maid)
+end
+
+function Maid:Give(task)
+	table.insert(self._tasks, task)
+	return task
+end
+
+function Maid:Clean()
+	for i = #self._tasks, 1, -1 do
+		local taskItem = self._tasks[i]
+		self._tasks[i] = nil
+		local kind = typeof(taskItem)
+		if kind == "RBXScriptConnection" then
+			taskItem:Disconnect()
+		elseif kind == "Instance" then
+			taskItem:Destroy()
+		elseif kind == "function" then
+			pcall(taskItem)
+		elseif type(taskItem) == "table" and taskItem.Destroy then
+			pcall(function()
+				taskItem:Destroy()
+			end)
+		elseif type(taskItem) == "table" and taskItem.Clean then
+			pcall(function()
+				taskItem:Clean()
+			end)
+		end
+	end
+end
+
+local function create(className, props, children)
+	local inst = Instance.new(className)
+	if props then
+		for key, value in pairs(props) do
+			if key ~= "Parent" then
+				inst[key] = value
+			end
+		end
+		if props.Parent then
+			inst.Parent = props.Parent
+		end
+	end
+	if children then
+		for _, child in ipairs(children) do
+			child.Parent = inst
+		end
+	end
+	return inst
+end
+
+local function tween(inst, info, props)
+	local tw = TweenService:Create(inst, info, props)
+	tw:Play()
+	return tw
+end
+
+local function corner(parent, radius)
+	return create("UICorner", { CornerRadius = UDim.new(0, radius or 10), Parent = parent })
+end
+
+local function stroke(parent, color, thickness, transparency)
+	return create("UIStroke", {
+		Color = color or Theme.Stroke,
+		Thickness = thickness or 1,
+		Transparency = transparency or 0,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = parent,
+	})
+end
+
+local function pad(parent, l, t, r, b)
+	return create("UIPadding", {
+		PaddingLeft = UDim.new(0, l or 0),
+		PaddingTop = UDim.new(0, t or 0),
+		PaddingRight = UDim.new(0, r or 0),
+		PaddingBottom = UDim.new(0, b or 0),
+		Parent = parent,
+	})
+end
+
+local function image(parent, imageId, props)
+	props = props or {}
+	props.BackgroundTransparency = props.BackgroundTransparency or 1
+	props.Image = imageId or ""
+	props.ScaleType = props.ScaleType or Enum.ScaleType.Fit
+	props.Parent = parent
+	return create("ImageLabel", props)
+end
+
+local function fileApi()
+	return {
+		write = typeof(writefile) == "function" and writefile or nil,
+		read = typeof(readfile) == "function" and readfile or nil,
+		exists = typeof(isfile) == "function" and isfile or nil,
+		makefolder = typeof(makefolder) == "function" and makefolder or nil,
+		isfolder = typeof(isfolder) == "function" and isfolder or nil,
+	}
+end
+
+function ZenithUI:GetTheme()
+	return copyTheme()
+end
+
+function ZenithUI:Notify(opts)
+	opts = opts or {}
+	local host = self._notifyHost
+	if not host then
+		return
+	end
+	local card = create("Frame", {
+		BackgroundColor3 = Theme.Card,
+		Size = UDim2.new(1, 0, 0, 54),
+		Parent = host,
+	})
+	corner(card, 10)
+	stroke(card, Theme.Accent, 1, 0.45)
+	create("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(12, 8),
+		Size = UDim2.new(1, -24, 0, 18),
+		Font = FONT_BOLD,
+		TextSize = 13,
+		TextColor3 = Theme.Text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = tostring(opts.Title or "Notice"),
+		Parent = card,
+	})
+	create("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(12, 28),
+		Size = UDim2.new(1, -24, 0, 16),
+		Font = FONT,
+		TextSize = 12,
+		TextColor3 = Theme.Muted,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = tostring(opts.Text or ""),
+		Parent = card,
+	})
+	card.BackgroundTransparency = 1
+	tween(card, TweenInfo.new(0.18), { BackgroundTransparency = 0 })
+	task.delay(tonumber(opts.Duration) or 2.6, function()
+		if card.Parent then
+			tween(card, TweenInfo.new(0.18), { BackgroundTransparency = 1 })
+			task.wait(0.2)
+			if card.Parent then
+				card:Destroy()
+			end
+		end
+	end)
+end
+
+function ZenithUI:CreateWindow(opts)
+	opts = opts or {}
+	local maid = Maid.new()
+	local window = {
+		Tabs = {},
+		Flags = ZenithUI.Flags,
+		ConfigName = tostring(opts.ConfigName or "zenith_ui"),
+		Maid = maid,
+		Theme = copyTheme(),
+		_themeTargets = {},
+		_controls = {},
+	}
+
+	local titleText = tostring(opts.Title or "ZENITH")
+	local subtitleText = tostring(opts.Subtitle or "IMMORTAL")
+	local size = opts.Size or UDim2.fromOffset(940, 528)
+
+	local screen = create("ScreenGui", {
+		Name = "ZenithImmortalUI",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 120,
+		Parent = guiParent(),
+	})
+	maid:Give(screen)
+	window.Gui = screen
+
+	local notifyHost = create("Frame", {
+		Name = "Toasts",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -18, 1, -18),
+		Size = UDim2.fromOffset(260, 220),
+		Parent = screen,
+	})
+	create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Vertical,
+		VerticalAlignment = Enum.VerticalAlignment.Bottom,
+		Padding = UDim.new(0, 8),
+		Parent = notifyHost,
+	})
+	ZenithUI._notifyHost = notifyHost
+
+	if asset("Backdrop") ~= "" then
+		image(screen, asset("Backdrop"), {
+			Name = "Backdrop",
+			Size = UDim2.fromScale(1, 1),
+			ScaleType = Enum.ScaleType.Crop,
+			ZIndex = 0,
+		})
+	end
+
+	local glow = image(screen, asset("WindowGlow"), {
+		Name = "WindowGlow",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(980, 568),
+		ScaleType = Enum.ScaleType.Stretch,
+		ZIndex = 1,
+	})
+
+	local root = create("Frame", {
+		Name = "Window",
+		BackgroundColor3 = Theme.Background,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = size,
+		ClipsDescendants = true,
+		ZIndex = 2,
+		Parent = screen,
+	})
+	corner(root, 18)
+	local rootStroke = stroke(root, Theme.Accent, 1.4, 0.25)
+	window.Root = root
+	window.Glow = glow
+
+	local scale = create("UIScale", { Scale = tonumber(opts.Scale) or 1, Parent = root })
+	window.Scale = scale
+
+	for _, spec in ipairs({
+		{ "CornerTL", UDim2.fromOffset(0, 0), Vector2.new(0, 0) },
+		{ "CornerTR", UDim2.new(1, 0, 0, 0), Vector2.new(1, 0) },
+		{ "CornerBL", UDim2.new(0, 0, 1, 0), Vector2.new(0, 1) },
+		{ "CornerBR", UDim2.new(1, 0, 1, 0), Vector2.new(1, 1) },
+	}) do
+		if asset(spec[1]) ~= "" then
+			image(root, asset(spec[1]), {
+				AnchorPoint = spec[3],
+				Position = spec[2],
+				Size = UDim2.fromOffset(120, 120),
+				ZIndex = 8,
+			})
+		end
+	end
+
+	local header = create("Frame", {
+		Name = "Header",
+		BackgroundColor3 = Theme.Header,
+		Size = UDim2.new(1, 0, 0, 78),
+		ZIndex = 3,
+		Parent = root,
+	})
+	if asset("HeaderSheen") ~= "" then
+		image(header, asset("HeaderSheen"), {
+			Size = UDim2.fromScale(1, 1),
+			ScaleType = Enum.ScaleType.Stretch,
+			ZIndex = 3,
+		})
+	end
+	create("Frame", {
+		BackgroundColor3 = Theme.Stroke,
+		BorderSizePixel = 0,
+		Position = UDim2.new(0, 0, 1, -1),
+		Size = UDim2.new(1, 0, 0, 1),
+		ZIndex = 4,
+		Parent = header,
+	})
+
+	if asset("LogoMark") ~= "" then
+		image(header, asset("LogoMark"), {
+			Position = UDim2.fromOffset(18, 12),
+			Size = UDim2.fromOffset(54, 54),
+			ZIndex = 5,
+		})
+	end
+	if asset("Wordmark") ~= "" then
+		image(header, asset("Wordmark"), {
+			Position = UDim2.fromOffset(76, 10),
+			Size = UDim2.fromOffset(248, 60),
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 5,
+		})
+	else
+		create("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(82, 16),
+			Size = UDim2.fromOffset(220, 28),
+			Font = FONT_BOLD,
+			TextSize = 24,
+			TextColor3 = Theme.Text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = titleText,
+			ZIndex = 5,
+			Parent = header,
+		})
+		create("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(84, 44),
+			Size = UDim2.fromOffset(220, 16),
+			Font = FONT,
+			TextSize = 12,
+			TextColor3 = Theme.Accent,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = subtitleText,
+			ZIndex = 5,
+			Parent = header,
+		})
+	end
+
+	local minBtn = create("TextButton", {
+		Name = "Minimize",
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -58, 0.5, 0),
+		Size = UDim2.fromOffset(28, 28),
+		Text = "",
+		ZIndex = 6,
+		Parent = header,
+	})
+	image(minBtn, asset("IconMinimize"), { Size = UDim2.fromScale(1, 1), ZIndex = 6 })
+
+	local closePlate = create("ImageButton", {
+		Name = "Close",
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Image = asset("CloseChip"),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -18, 0.5, 0),
+		Size = UDim2.fromOffset(28, 28),
+		ZIndex = 6,
+		Parent = header,
+	})
+	image(closePlate, asset("IconClose"), {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(14, 14),
+		ZIndex = 7,
+	})
+
+	local body = create("Frame", {
+		Name = "Body",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(0, 78),
+		Size = UDim2.new(1, 0, 1, -78),
+		ZIndex = 3,
+		Parent = root,
+	})
+
+	local sidebar = create("Frame", {
+		Name = "Sidebar",
+		BackgroundColor3 = Theme.Sidebar,
+		Size = UDim2.new(0, 176, 1, 0),
+		ZIndex = 3,
+		Parent = body,
+	})
+	create("Frame", {
+		BackgroundColor3 = Theme.Stroke,
+		BorderSizePixel = 0,
+		Position = UDim2.new(1, -1, 0, 0),
+		Size = UDim2.new(0, 1, 1, 0),
+		BackgroundTransparency = 0.35,
+		Parent = sidebar,
+	})
+	if asset("LogoWatermark") ~= "" then
+		image(sidebar, asset("LogoWatermark"), {
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, -12),
+			Size = UDim2.fromOffset(78, 78),
+			ImageTransparency = 0.05,
+			ZIndex = 3,
+		})
+	end
+
+	local tabList = create("ScrollingFrame", {
+		Name = "Tabs",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(10, 12),
+		Size = UDim2.new(1, -20, 1, -100),
+		ScrollBarThickness = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 4,
+		Parent = sidebar,
+	})
+	create("UIListLayout", {
+		Padding = UDim.new(0, 6),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = tabList,
+	})
+
+	local content = create("Frame", {
+		Name = "Content",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(176, 0),
+		Size = UDim2.new(1, -176, 1, 0),
+		ZIndex = 3,
+		Parent = body,
+	})
+	window.Content = content
+
+	do
+		local dragging = false
+		local dragStart, startPos
+		maid:Give(header.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging = true
+				dragStart = input.Position
+				startPos = root.Position
+			end
+		end))
+		maid:Give(UserInputService.InputChanged:Connect(function(input)
+			if not dragging then
+				return
+			end
+			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+				local delta = input.Position - dragStart
+				root.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+				glow.Position = root.Position
+			end
+		end))
+		maid:Give(UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging = false
+			end
+		end))
+	end
+
+	local minimized = false
+	local fullSize = size
+	maid:Give(minBtn.MouseButton1Click:Connect(function()
+		minimized = not minimized
+		body.Visible = not minimized
+		glow.Visible = not minimized
+		if minimized then
+			tween(root, TweenInfo.new(0.18), { Size = UDim2.fromOffset(fullSize.X.Offset, 78) })
+		else
+			tween(root, TweenInfo.new(0.18), { Size = fullSize })
+		end
+	end))
+
+	maid:Give(closePlate.MouseButton1Click:Connect(function()
+		window:Unload()
+	end))
+
+	function window:ApplyTheme(partial)
+		if type(partial) == "table" then
+			for key, value in pairs(partial) do
+				if Theme[key] ~= nil and typeof(value) == "Color3" then
+					Theme[key] = value
+					window.Theme[key] = value
+				end
+			end
+		end
+		root.BackgroundColor3 = Theme.Background
+		header.BackgroundColor3 = Theme.Header
+		sidebar.BackgroundColor3 = Theme.Sidebar
+		rootStroke.Color = Theme.Accent
+		for _, target in ipairs(window._themeTargets) do
+			if target.inst and target.inst.Parent then
+				if target.prop == "BackgroundColor3" or target.prop == "TextColor3" or target.prop == "ImageColor3" or target.prop == "Color" then
+					target.inst[target.prop] = Theme[target.token]
+				end
+			end
+		end
+		for _, tab in ipairs(window.Tabs) do
+			tab:_refresh()
+		end
+	end
+
+	function window:_bindTheme(inst, prop, token)
+		table.insert(window._themeTargets, { inst = inst, prop = prop, token = token })
+	end
+
+	function window:SetScale(value)
+		local n = tonumber(value) or 1
+		scale.Scale = math.clamp(n, 0.6, 1.6)
+	end
+
+	function window:SelectTab(name)
+		for _, tab in ipairs(window.Tabs) do
+			local on = tab.Name == name
+			tab.Page.Visible = on
+			tab.Active = on
+			tab:_refresh()
+		end
+	end
+
+	function window:CreateTab(name, iconId)
+		local tab = {
+			Name = tostring(name or "Tab"),
+			Active = false,
+			Controls = {},
+		}
+		local order = #window.Tabs + 1
+		local button = create("TextButton", {
+			Name = tab.Name,
+			BackgroundTransparency = 1,
+			AutoButtonColor = false,
+			Size = UDim2.new(1, 0, 0, 42),
+			Text = "",
+			LayoutOrder = order,
+			ZIndex = 5,
+			Parent = tabList,
+		})
+		local bg = image(button, asset("TabActive"), {
+			Size = UDim2.fromScale(1, 1),
+			ScaleType = Enum.ScaleType.Stretch,
+			ImageTransparency = 1,
+			ZIndex = 5,
+		})
+		local icon = image(button, iconId or "", {
+			Position = UDim2.fromOffset(12, 9),
+			Size = UDim2.fromOffset(24, 24),
+			ImageColor3 = Theme.Muted,
+			ZIndex = 6,
+		})
+		local label = create("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(44, 0),
+			Size = UDim2.new(1, -52, 1, 0),
+			Font = FONT,
+			TextSize = 14,
+			TextColor3 = Theme.Muted,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = tab.Name,
+			ZIndex = 6,
+			Parent = button,
+		})
+		local page = create("ScrollingFrame", {
+			Name = tab.Name .. "Page",
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Size = UDim2.fromScale(1, 1),
+			Visible = false,
+			ScrollBarThickness = 3,
+			ScrollBarImageColor3 = Theme.Accent,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ZIndex = 4,
+			Parent = content,
+		})
+		pad(page, 14, 14, 14, 14)
+		local grid = create("Frame", {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Parent = page,
+		})
+		create("UIGridLayout", {
+			CellPadding = UDim2.fromOffset(12, 12),
+			CellSize = UDim2.new(0.5, -6, 0, 236),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = grid,
+		})
+		tab.Button = button
+		tab.Page = page
+		tab.Grid = grid
+		tab.Icon = icon
+		tab.Label = label
+		tab.Bg = bg
+
+		function tab:_refresh()
+			if tab.Active then
+				bg.ImageTransparency = asset("TabActive") ~= "" and 0 or 1
+				button.BackgroundColor3 = Theme.AccentDeep
+				button.BackgroundTransparency = asset("TabActive") ~= "" and 1 or 0
+				icon.ImageColor3 = Theme.Text
+				label.TextColor3 = Theme.Text
+			else
+				bg.ImageTransparency = 1
+				button.BackgroundTransparency = 1
+				icon.ImageColor3 = Theme.Muted
+				label.TextColor3 = Theme.Muted
+			end
+		end
+
+		function tab:AddCard(cardName, cardIcon)
+			local card = {
+				Name = tostring(cardName or "Card"),
+				Rows = {},
+			}
+			local frame = create("Frame", {
+				BackgroundColor3 = Theme.Card,
+				BackgroundTransparency = asset("CardFill") ~= "" and 1 or 0,
+				Size = UDim2.fromScale(1, 1),
+				LayoutOrder = #tab.Controls + 1,
+				ZIndex = 5,
+				Parent = grid,
+			})
+			if asset("CardFill") ~= "" then
+				image(frame, asset("CardFill"), {
+					Size = UDim2.fromScale(1, 1),
+					ScaleType = Enum.ScaleType.Stretch,
+					ZIndex = 5,
+				})
+			else
+				corner(frame, 12)
+				stroke(frame, Theme.Stroke, 1, 0.2)
+			end
+			window:_bindTheme(frame, "BackgroundColor3", "Card")
+			local head = create("Frame", {
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, 36),
+				ZIndex = 6,
+				Parent = frame,
+			})
+			image(head, cardIcon or "", {
+				Position = UDim2.fromOffset(12, 8),
+				Size = UDim2.fromOffset(20, 20),
+				ImageColor3 = Theme.Accent,
+				ZIndex = 6,
+			})
+			create("TextLabel", {
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(38, 0),
+				Size = UDim2.new(1, -50, 1, 0),
+				Font = FONT_BOLD,
+				TextSize = 14,
+				TextColor3 = Theme.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Text = card.Name,
+				ZIndex = 6,
+				Parent = head,
+			})
+			create("Frame", {
+				BackgroundColor3 = Theme.Stroke,
+				BackgroundTransparency = 0.35,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(12, 35),
+				Size = UDim2.new(1, -24, 0, 1),
+				ZIndex = 6,
+				Parent = frame,
+			})
+			local list = create("Frame", {
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(0, 40),
+				Size = UDim2.new(1, 0, 1, -46),
+				ZIndex = 6,
+				Parent = frame,
+			})
+			create("UIListLayout", {
+				Padding = UDim.new(0, 4),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Parent = list,
+			})
+			pad(list, 12, 4, 12, 6)
+			card.Frame = frame
+			card.List = list
+
+			local function nextOrder()
+				return #card.Rows + 1
+			end
+
+			function card:AddToggle(toggleOpts)
+				toggleOpts = toggleOpts or {}
+				local flag = tostring(toggleOpts.Flag or toggleOpts.Name or ("Toggle" .. nextOrder()))
+				local state = toggleOpts.Default == true
+				if ZenithUI.Flags[flag] ~= nil then
+					state = ZenithUI.Flags[flag] == true
+				end
+				ZenithUI.Flags[flag] = state
+				local row = create("TextButton", {
+					BackgroundTransparency = 1,
+					AutoButtonColor = false,
+					Size = UDim2.new(1, 0, 0, 24),
+					Text = "",
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				create("TextLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, -56, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Text = tostring(toggleOpts.Name or flag),
+					ZIndex = 7,
+					Parent = row,
+				})
+				local switch = image(row, state and asset("ToggleOn") or asset("ToggleOff"), {
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, 0, 0.5, 0),
+					Size = UDim2.fromOffset(42, 20),
+					ScaleType = Enum.ScaleType.Fit,
+					ZIndex = 7,
+				})
+				local control = { Type = "Toggle", Flag = flag, Value = state }
+				function control:Set(value, silent)
+					state = value and true or false
+					control.Value = state
+					ZenithUI.Flags[flag] = state
+					switch.Image = state and asset("ToggleOn") or asset("ToggleOff")
+					if not silent and type(toggleOpts.Callback) == "function" then
+						toggleOpts.Callback(state)
+					end
+				end
+				maid:Give(row.MouseButton1Click:Connect(function()
+					control:Set(not state)
+				end))
+				table.insert(card.Rows, control)
+				window._controls[flag] = control
+				if type(toggleOpts.Callback) == "function" then
+					toggleOpts.Callback(state)
+				end
+				return control
+			end
+
+			function card:AddSlider(sliderOpts)
+				sliderOpts = sliderOpts or {}
+				local flag = tostring(sliderOpts.Flag or sliderOpts.Name or ("Slider" .. nextOrder()))
+				local minV = tonumber(sliderOpts.Min) or 0
+				local maxV = tonumber(sliderOpts.Max) or 100
+				local step = tonumber(sliderOpts.Step) or 1
+				local value = tonumber(sliderOpts.Default) or minV
+				if ZenithUI.Flags[flag] ~= nil then
+					value = tonumber(ZenithUI.Flags[flag]) or value
+				end
+				value = math.clamp(value, minV, maxV)
+				ZenithUI.Flags[flag] = value
+
+				local row = create("Frame", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, 0, 0, 28),
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				create("TextLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(0, 92, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Text = tostring(sliderOpts.Name or flag),
+					ZIndex = 7,
+					Parent = row,
+				})
+				local track = image(row, asset("SliderTrack"), {
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.new(0, 96, 0.5, 0),
+					Size = UDim2.new(1, -156, 0, 10),
+					ScaleType = Enum.ScaleType.Stretch,
+					ZIndex = 7,
+				})
+				if asset("SliderTrack") == "" then
+					track.BackgroundTransparency = 0
+					track.BackgroundColor3 = Theme.ToggleOff
+					corner(track, 4)
+				end
+				local fill = image(track, asset("SliderFill"), {
+					Size = UDim2.fromScale(0, 1),
+					ScaleType = Enum.ScaleType.Stretch,
+					ZIndex = 8,
+				})
+				local knob = image(track, asset("SliderKnob"), {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0, 0.5),
+					Size = UDim2.fromOffset(16, 16),
+					ZIndex = 9,
+				})
+				local pill = image(row, asset("ValuePill"), {
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, 0, 0.5, 0),
+					Size = UDim2.fromOffset(48, 22),
+					ScaleType = Enum.ScaleType.Stretch,
+					ZIndex = 7,
+				})
+				local valueLabel = create("TextLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+					Font = FONT,
+					TextSize = 12,
+					TextColor3 = Theme.Text,
+					Text = tostring(value),
+					ZIndex = 8,
+					Parent = pill,
+				})
+
+				local function snap(n)
+					n = math.clamp(n, minV, maxV)
+					if step > 0 then
+						n = math.floor((n - minV) / step + 0.5) * step + minV
+					end
+					return math.clamp(n, minV, maxV)
+				end
+
+				local control = { Type = "Slider", Flag = flag, Value = value }
+				function control:Set(n, silent)
+					value = snap(tonumber(n) or minV)
+					control.Value = value
+					ZenithUI.Flags[flag] = value
+					local alpha = (maxV == minV) and 0 or ((value - minV) / (maxV - minV))
+					fill.Size = UDim2.fromScale(alpha, 1)
+					knob.Position = UDim2.fromScale(alpha, 0.5)
+					valueLabel.Text = tostring(value)
+					if not silent and type(sliderOpts.Callback) == "function" then
+						sliderOpts.Callback(value)
+					end
+				end
+
+				local sliding = false
+				local function fromX(x)
+					local rel = (x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1)
+					control:Set(minV + math.clamp(rel, 0, 1) * (maxV - minV))
+				end
+				maid:Give(track.InputBegan:Connect(function(input)
+					if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+						sliding = true
+						fromX(input.Position.X)
+					end
+				end))
+				maid:Give(UserInputService.InputChanged:Connect(function(input)
+					if sliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+						fromX(input.Position.X)
+					end
+				end))
+				maid:Give(UserInputService.InputEnded:Connect(function(input)
+					if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+						sliding = false
+					end
+				end))
+
+				control:Set(value, true)
+				if type(sliderOpts.Callback) == "function" then
+					sliderOpts.Callback(value)
+				end
+				table.insert(card.Rows, control)
+				window._controls[flag] = control
+				return control
+			end
+
+			function card:AddButton(buttonOpts)
+				buttonOpts = buttonOpts or {}
+				local btn = create("TextButton", {
+					BackgroundColor3 = Theme.AccentDeep,
+					AutoButtonColor = false,
+					Size = UDim2.new(1, 0, 0, 28),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					Text = tostring(buttonOpts.Name or "Button"),
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				corner(btn, 8)
+				maid:Give(btn.MouseButton1Click:Connect(function()
+					if type(buttonOpts.Callback) == "function" then
+						buttonOpts.Callback()
+					end
+				end))
+				table.insert(card.Rows, { Type = "Button" })
+				return btn
+			end
+
+			function card:AddDropdown(dropOpts)
+				dropOpts = dropOpts or {}
+				local flag = tostring(dropOpts.Flag or dropOpts.Name or ("Dropdown" .. nextOrder()))
+				local options = dropOpts.Options or {}
+				local current = dropOpts.Default or options[1]
+				if ZenithUI.Flags[flag] ~= nil then
+					current = ZenithUI.Flags[flag]
+				end
+				ZenithUI.Flags[flag] = current
+				local row = create("TextButton", {
+					BackgroundColor3 = Theme.ToggleOff,
+					AutoButtonColor = false,
+					Size = UDim2.new(1, 0, 0, 28),
+					Text = "",
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				corner(row, 8)
+				local labelDrop = create("TextLabel", {
+					BackgroundTransparency = 1,
+					Position = UDim2.fromOffset(8, 0),
+					Size = UDim2.new(1, -16, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Text = tostring(dropOpts.Name or flag) .. ": " .. tostring(current or ""),
+					ZIndex = 8,
+					Parent = row,
+				})
+				local open = false
+				local menu
+				local control = { Type = "Dropdown", Flag = flag, Value = current }
+				function control:Set(value, silent)
+					current = value
+					control.Value = current
+					ZenithUI.Flags[flag] = current
+					labelDrop.Text = tostring(dropOpts.Name or flag) .. ": " .. tostring(current or "")
+					if not silent and type(dropOpts.Callback) == "function" then
+						dropOpts.Callback(current)
+					end
+				end
+				maid:Give(row.MouseButton1Click:Connect(function()
+					open = not open
+					if menu then
+						menu:Destroy()
+						menu = nil
+					end
+					if not open then
+						return
+					end
+					menu = create("Frame", {
+						BackgroundColor3 = Theme.Card,
+						Position = UDim2.new(0, 0, 1, 4),
+						Size = UDim2.new(1, 0, 0, math.max(#options, 1) * 24),
+						ZIndex = 20,
+						Parent = row,
+					})
+					corner(menu, 8)
+					stroke(menu, Theme.Stroke, 1, 0.2)
+					create("UIListLayout", { Parent = menu })
+					for _, option in ipairs(options) do
+						local item = create("TextButton", {
+							BackgroundTransparency = 1,
+							Size = UDim2.new(1, 0, 0, 24),
+							Font = FONT,
+							TextSize = 12,
+							TextColor3 = Theme.Text,
+							Text = tostring(option),
+							ZIndex = 21,
+							Parent = menu,
+						})
+						item.MouseButton1Click:Connect(function()
+							control:Set(option)
+							open = false
+							if menu then
+								menu:Destroy()
+								menu = nil
+							end
+						end)
+					end
+				end))
+				if type(dropOpts.Callback) == "function" then
+					dropOpts.Callback(current)
+				end
+				table.insert(card.Rows, control)
+				window._controls[flag] = control
+				return control
+			end
+
+			function card:AddLabel(text)
+				create("TextLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, 0, 0, 20),
+					Font = FONT,
+					TextSize = 12,
+					TextColor3 = Theme.Muted,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Text = tostring(text or ""),
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+			end
+
+			table.insert(tab.Controls, card)
+			return card
+		end
+
+		maid:Give(button.MouseButton1Click:Connect(function()
+			window:SelectTab(tab.Name)
+		end))
+
+		table.insert(window.Tabs, tab)
+		if #window.Tabs == 1 then
+			window:SelectTab(tab.Name)
+		else
+			tab:_refresh()
+		end
+		return tab
+	end
+
+	function window:SaveConfig()
+		local api = fileApi()
+		if not api.write then
+			return false, "writefile unavailable"
+		end
+		if api.makefolder and api.isfolder and not api.isfolder("ZenithUI") then
+			pcall(api.makefolder, "ZenithUI")
+		end
+		local payload = HttpService:JSONEncode(ZenithUI.Flags)
+		local path = "ZenithUI/" .. window.ConfigName .. ".json"
+		local ok, err = pcall(api.write, path, payload)
+		return ok, err
+	end
+
+	function window:LoadConfig()
+		local api = fileApi()
+		if not api.read or not api.exists then
+			return false, "readfile unavailable"
+		end
+		local path = "ZenithUI/" .. window.ConfigName .. ".json"
+		if not api.exists(path) then
+			return false, "missing"
+		end
+		local ok, decoded = pcall(function()
+			return HttpService:JSONDecode(api.read(path))
+		end)
+		if not ok or type(decoded) ~= "table" then
+			return false, "invalid"
+		end
+		for flag, value in pairs(decoded) do
+			local control = window._controls[flag]
+			if control and control.Set then
+				control:Set(value, true)
+			else
+				ZenithUI.Flags[flag] = value
+			end
+		end
+		return true
+	end
+
+	function window:Unload()
+		maid:Clean()
+		for i, existing in ipairs(ZenithUI.Windows) do
+			if existing == window then
+				table.remove(ZenithUI.Windows, i)
+				break
+			end
+		end
+		if ZenithUI._notifyHost == notifyHost then
+			ZenithUI._notifyHost = nil
+		end
+	end
+
+	local function fitScale()
+		local cam = workspace.CurrentCamera
+		if not cam then
+			return
+		end
+		local vp = cam.ViewportSize
+		local sx = vp.X / 1280
+		local sy = vp.Y / 720
+		window:SetScale(math.clamp(math.min(sx, sy), 0.72, 1.15))
+	end
+	fitScale()
+	if workspace.CurrentCamera then
+		maid:Give(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitScale))
+	end
+
+	table.insert(ZenithUI.Windows, window)
+	return window
+end
+
+function ZenithUI:Unload()
+	for i = #self.Windows, 1, -1 do
+		self.Windows[i]:Unload()
+	end
+end
+
+return ZenithUI
