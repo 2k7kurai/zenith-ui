@@ -415,6 +415,19 @@ function ZenithUI:CreateWindow(opts)
 	local rootStroke = stroke(root, Theme.Accent, 1.1, 0.42)
 	window.Root = root
 
+	local uiGlow = nil
+	if asset("UiGlow") ~= "" then
+		uiGlow = image(root, asset("UiGlow"), {
+			Name = "MouseLight",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(340, 340),
+			ImageTransparency = 0.12,
+			ZIndex = 22,
+			Active = false,
+		})
+	end
+
 	local scale = create("UIScale", { Scale = tonumber(opts.Scale) or 1, Parent = root })
 	window.Scale = scale
 
@@ -864,55 +877,55 @@ function ZenithUI:CreateWindow(opts)
 		Parent = guiParent(),
 	})
 	maid:Give(cursorGui)
-	local cursor = create("Frame", {
-		Name = "Cursor",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(28, 28),
-		AnchorPoint = Vector2.new(0.12, 0.08),
-		ZIndex = 100,
-		Parent = cursorGui,
-	})
-	local cursorGlow = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.42, 0.42),
-		Size = UDim2.fromOffset(18, 18),
-		BackgroundColor3 = Theme.Accent,
-		BackgroundTransparency = 0.82,
-		BorderSizePixel = 0,
-		ZIndex = 100,
-		Parent = cursor,
-	})
-	corner(cursorGlow, 20)
-	local cursorRing = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.42, 0.42),
-		Size = UDim2.fromOffset(12, 12),
-		BackgroundTransparency = 1,
-		ZIndex = 101,
-		Parent = cursor,
-	})
-	corner(cursorRing, 20)
-	stroke(cursorRing, Theme.Accent, 1.6, 0.05)
-	local cursorBead = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.42, 0.42),
-		Size = UDim2.fromOffset(3, 3),
-		BackgroundColor3 = Theme.Text,
-		BorderSizePixel = 0,
-		ZIndex = 102,
-		Parent = cursor,
-	})
-	corner(cursorBead, 4)
-	local cursorTip = create("Frame", {
-		Size = UDim2.fromOffset(9, 9),
-		Position = UDim2.fromOffset(1, 1),
-		Rotation = 45,
-		BackgroundColor3 = Theme.Accent,
-		BorderSizePixel = 0,
-		ZIndex = 103,
-		Parent = cursor,
-	})
-	stroke(cursorTip, Theme.Text, 1, 0.25)
+	local cursor
+	if asset("Cursor") ~= "" then
+		cursor = image(cursorGui, asset("Cursor"), {
+			Name = "Cursor",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(42, 42),
+			AnchorPoint = Vector2.new(10 / 128, 8 / 128),
+			ZIndex = 100,
+		})
+	else
+		cursor = create("Frame", {
+			Name = "Cursor",
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(28, 28),
+			AnchorPoint = Vector2.new(0.12, 0.08),
+			ZIndex = 100,
+			Parent = cursorGui,
+		})
+		local cursorRing = create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.42, 0.42),
+			Size = UDim2.fromOffset(12, 12),
+			BackgroundTransparency = 1,
+			ZIndex = 101,
+			Parent = cursor,
+		})
+		corner(cursorRing, 20)
+		stroke(cursorRing, Theme.Accent, 1.6, 0.05)
+		local cursorBead = create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.42, 0.42),
+			Size = UDim2.fromOffset(3, 3),
+			BackgroundColor3 = Theme.Text,
+			BorderSizePixel = 0,
+			ZIndex = 102,
+			Parent = cursor,
+		})
+		corner(cursorBead, 4)
+		local cursorTip = create("Frame", {
+			Size = UDim2.fromOffset(9, 9),
+			Position = UDim2.fromOffset(1, 1),
+			Rotation = 45,
+			BackgroundColor3 = Theme.Accent,
+			BorderSizePixel = 0,
+			ZIndex = 103,
+			Parent = cursor,
+		})
+		stroke(cursorTip, Theme.Text, 1, 0.25)
+	end
 
 	local cursorActive = false
 	local savedMouseBehavior
@@ -990,6 +1003,11 @@ function ZenithUI:CreateWindow(opts)
 		end
 		local mouse = UserInputService:GetMouseLocation()
 		cursor.Position = UDim2.fromOffset(mouse.X, mouse.Y)
+		if uiGlow and root.Visible then
+			local origin = root.AbsolutePosition
+			local uiScale = math.max(scale.Scale, 0.01)
+			uiGlow.Position = UDim2.fromOffset((mouse.X - origin.X) / uiScale, (mouse.Y - origin.Y) / uiScale)
+		end
 	end))
 
 	local function refreshChrome()

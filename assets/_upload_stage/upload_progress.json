@@ -295,6 +295,22 @@
       "stem": "mini_logo",
       "imageId": "120477644005694",
       "imageRbxassetid": "rbxassetid://120477644005694"
+    },
+    "cursor.png": {
+      "id": "132048843302177",
+      "rbxassetid": "rbxassetid://132048843302177",
+      "name": "ZenithUI Cursor",
+      "stem": "cursor",
+      "imageId": "103179730395141",
+      "imageRbxassetid": "rbxassetid://103179730395141"
+    },
+    "ui_glow.png": {
+      "id": "76880861477241",
+      "rbxassetid": "rbxassetid://76880861477241",
+      "name": "ZenithUI Ui Glow",
+      "stem": "ui_glow",
+      "imageId": "88971582916270",
+      "imageRbxassetid": "rbxassetid://88971582916270"
     }
   }
 }

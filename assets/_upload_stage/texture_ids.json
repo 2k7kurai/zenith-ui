@@ -258,6 +258,20 @@
       "decalId": "129146419082850",
       "imageId": "120477644005694",
       "rbxassetid": "rbxassetid://120477644005694"
+    },
+    "cursor.png": {
+      "file": "cursor.png",
+      "stem": "cursor",
+      "decalId": "132048843302177",
+      "imageId": "103179730395141",
+      "rbxassetid": "rbxassetid://103179730395141"
+    },
+    "ui_glow.png": {
+      "file": "ui_glow.png",
+      "stem": "ui_glow",
+      "decalId": "76880861477241",
+      "imageId": "88971582916270",
+      "rbxassetid": "rbxassetid://88971582916270"
     }
   }
 }

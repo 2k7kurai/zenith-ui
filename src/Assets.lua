@@ -36,4 +36,6 @@ return {
 	CornerTR = "rbxassetid://132357056512046",
 	CornerBL = "rbxassetid://128860888751103",
 	CornerBR = "rbxassetid://123900312616464",
+	Cursor = "rbxassetid://103179730395141",
+	UiGlow = "rbxassetid://88971582916270",
 }

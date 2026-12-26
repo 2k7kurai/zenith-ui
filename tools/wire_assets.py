@@ -46,6 +46,8 @@ STEM_TO_KEY = {
     "corner_tr": "CornerTR",
     "corner_bl": "CornerBL",
     "corner_br": "CornerBR",
+    "cursor": "Cursor",
+    "ui_glow": "UiGlow",
 }
 
 
