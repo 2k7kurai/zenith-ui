@@ -1771,7 +1771,7 @@ function ZenithUI:CreateWindow(opts)
 			end
 
 			function card:AddLabel(text)
-				create("TextLabel", {
+				local label = create("TextLabel", {
 					BackgroundTransparency = 1,
 					Size = UDim2.new(1, 0, 0, 20),
 					Font = FONT,
@@ -1783,6 +1783,14 @@ function ZenithUI:CreateWindow(opts)
 					ZIndex = 7,
 					Parent = list,
 				})
+				local handle = { Type = "Label" }
+				function handle:Set(value)
+					label.Text = tostring(value or "")
+				end
+				function handle:Get()
+					return label.Text
+				end
+				return handle
 			end
 
 			table.insert(tab.Controls, card)
