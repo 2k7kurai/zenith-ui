@@ -737,8 +737,90 @@ function ZenithUI:CreateWindow(opts)
 		end
 	end))
 
+	local confirm
+	local function hideConfirm()
+		if confirm then
+			confirm:Destroy()
+			confirm = nil
+		end
+	end
+	function window:RequestUnload()
+		if confirm then
+			return
+		end
+		confirm = create("Frame", {
+			Name = "UnloadConfirm",
+			BackgroundColor3 = Theme.Background,
+			BackgroundTransparency = 0.08,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(280, 132),
+			ZIndex = 95,
+			Parent = overlay,
+		})
+		corner(confirm, 14)
+		stroke(confirm, Theme.Accent, 1.1, 0.35)
+		create("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(16, 14),
+			Size = UDim2.new(1, -32, 0, 24),
+			Font = FONT_BOLD,
+			TextSize = 16,
+			TextColor3 = Theme.Text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = "Unload UI?",
+			ZIndex = 96,
+			Parent = confirm,
+		})
+		create("TextLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(16, 40),
+			Size = UDim2.new(1, -32, 0, 32),
+			Font = FONT,
+			TextSize = 13,
+			TextColor3 = Theme.Muted,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextWrapped = true,
+			Text = "This closes the menu and turns its features off.",
+			ZIndex = 96,
+			Parent = confirm,
+		})
+		local cancel = create("TextButton", {
+			BackgroundColor3 = Theme.ToggleOff,
+			AutoButtonColor = false,
+			Position = UDim2.fromOffset(16, 86),
+			Size = UDim2.fromOffset(116, 30),
+			Font = FONT,
+			TextSize = 13,
+			TextColor3 = Theme.Text,
+			Text = "Cancel",
+			ZIndex = 96,
+			Parent = confirm,
+		})
+		corner(cancel, 8)
+		local accept = create("TextButton", {
+			BackgroundColor3 = Theme.AccentDeep,
+			AutoButtonColor = false,
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -16, 0, 86),
+			Size = UDim2.fromOffset(116, 30),
+			Font = FONT,
+			TextSize = 13,
+			TextColor3 = Theme.Text,
+			Text = "Unload",
+			ZIndex = 96,
+			Parent = confirm,
+		})
+		corner(accept, 8)
+		cancel.MouseButton1Click:Connect(hideConfirm)
+		accept.MouseButton1Click:Connect(function()
+			hideConfirm()
+			window:Unload()
+		end)
+	end
+
 	maid:Give(closePlate.MouseButton1Click:Connect(function()
-		window:Unload()
+		window:RequestUnload()
 	end))
 
 	maid:Give(purchase.MouseEnter:Connect(function()
@@ -1010,6 +1092,7 @@ function ZenithUI:CreateWindow(opts)
 				BackgroundColor3 = Theme.Card,
 				BackgroundTransparency = 0.22,
 				Size = UDim2.fromScale(1, 1),
+				ClipsDescendants = true,
 				LayoutOrder = #tab.Controls + 1,
 				ZIndex = 5,
 				Parent = grid,
@@ -1059,10 +1142,17 @@ function ZenithUI:CreateWindow(opts)
 				ZIndex = 6,
 				Parent = frame,
 			})
-			local list = create("Frame", {
+			local list = create("ScrollingFrame", {
 				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
 				Position = UDim2.fromOffset(0, 40),
 				Size = UDim2.new(1, 0, 1, -46),
+				ScrollBarThickness = 3,
+				ScrollBarImageColor3 = Theme.Accent,
+				ScrollBarImageTransparency = 0.35,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
 				ZIndex = 6,
 				Parent = frame,
 			})
@@ -1936,6 +2026,14 @@ function ZenithUI:CreateWindow(opts)
 	end
 
 	function window:Unload()
+		if window._closed then
+			return
+		end
+		window._closed = true
+		hideConfirm()
+		if type(opts.OnUnload) == "function" then
+			pcall(opts.OnUnload)
+		end
 		maid:Clean()
 		for i, existing in ipairs(ZenithUI.Windows) do
 			if existing == window then
