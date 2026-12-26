@@ -198,6 +198,38 @@ local function pad(parent, l, t, r, b)
 	})
 end
 
+local DISCORD_INVITE = "https://discord.com/invite/7k2"
+
+local function globalFn(name)
+	local ok, value = pcall(function()
+		if getgenv then
+			local env = getgenv()
+			if env and env[name] ~= nil then
+				return env[name]
+			end
+		end
+		return _G[name]
+	end)
+	if ok then
+		return value
+	end
+	return nil
+end
+
+local function copyText(text)
+	for _, name in ipairs({ "setclipboard", "toclipboard" }) do
+		local fn = globalFn(name)
+		if type(fn) == "function" and pcall(fn, text) then
+			return true
+		end
+	end
+	local synLib = globalFn("syn")
+	if type(synLib) == "table" and type(synLib.write_clipboard) == "function" and pcall(synLib.write_clipboard, text) then
+		return true
+	end
+	return false
+end
+
 local function image(parent, imageId, props)
 	props = props or {}
 	props.BackgroundTransparency = props.BackgroundTransparency or 1
@@ -456,19 +488,38 @@ function ZenithUI:CreateWindow(opts)
 	if asset("LogoWatermark") ~= "" then
 		image(sidebar, asset("LogoWatermark"), {
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -12),
-			Size = UDim2.fromOffset(78, 78),
-			ImageTransparency = 0.05,
+			Position = UDim2.new(0.5, 0, 1, -52),
+			Size = UDim2.fromOffset(64, 64),
+			ImageTransparency = 0.18,
 			ZIndex = 3,
 		})
 	end
+
+	local purchase = create("TextButton", {
+		Name = "PurchaseInDiscord",
+		AutoButtonColor = false,
+		BackgroundColor3 = Theme.AccentDeep,
+		BackgroundTransparency = 0.12,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -12),
+		Size = UDim2.new(1, -20, 0, 32),
+		Font = FONT,
+		TextSize = 12,
+		TextColor3 = Theme.Text,
+		Text = "Purchase in Discord",
+		ZIndex = 5,
+		Parent = sidebar,
+	})
+	corner(purchase, 10)
+	local purchaseStroke = stroke(purchase, Theme.Accent, 1, 0.35)
+	window.PurchaseButton = purchase
 
 	local tabList = create("ScrollingFrame", {
 		Name = "Tabs",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Position = UDim2.fromOffset(10, 12),
-		Size = UDim2.new(1, -20, 1, -100),
+		Size = UDim2.new(1, -20, 1, -128),
 		ScrollBarThickness = 0,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -607,6 +658,26 @@ function ZenithUI:CreateWindow(opts)
 		window:Unload()
 	end))
 
+	maid:Give(purchase.MouseEnter:Connect(function()
+		tween(purchase, TweenInfo.new(0.12), { BackgroundTransparency = 0 })
+	end))
+	maid:Give(purchase.MouseLeave:Connect(function()
+		tween(purchase, TweenInfo.new(0.12), { BackgroundTransparency = 0.12 })
+	end))
+	maid:Give(purchase.MouseButton1Click:Connect(function()
+		local copied = copyText(DISCORD_INVITE)
+		purchase.Text = copied and "Copied" or "Copy failed"
+		ZenithUI:Notify({
+			Title = "Discord",
+			Text = copied and "Invite copied." or "Clipboard unavailable.",
+		})
+		task.delay(1.2, function()
+			if purchase.Parent then
+				purchase.Text = "Purchase in Discord"
+			end
+		end)
+	end))
+
 	local miniEnabled = opts.MiniLogo ~= false
 	if ZenithUI.Flags.ui_mini_logo ~= nil then
 		miniEnabled = ZenithUI.Flags.ui_mini_logo == true
@@ -725,6 +796,8 @@ function ZenithUI:CreateWindow(opts)
 		header.BackgroundColor3 = Theme.Header
 		sidebar.BackgroundColor3 = Theme.Sidebar
 		rootStroke.Color = Theme.Accent
+		purchase.BackgroundColor3 = Theme.AccentDeep
+		purchaseStroke.Color = Theme.Accent
 		for _, target in ipairs(window._themeTargets) do
 			if target.inst and target.inst.Parent then
 				if target.prop == "BackgroundColor3" or target.prop == "TextColor3" or target.prop == "ImageColor3" or target.prop == "Color" then
