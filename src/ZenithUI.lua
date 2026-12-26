@@ -983,7 +983,7 @@ function ZenithUI:CreateWindow(opts)
 		restoreCursor()
 	end)
 	maid:Give(RunService.RenderStepped:Connect(function()
-		local open = window.Visible or mini.Visible
+		local open = window.Visible
 		if open ~= cursorActive then
 			setCursorActive(open)
 		end
@@ -1015,7 +1015,7 @@ function ZenithUI:CreateWindow(opts)
 		notifyHost.Visible = window.Visible
 		mini.Visible = (not window.Visible) and window.MiniLogo
 		grip.Visible = window.Visible and not minimized
-		setCursorActive(window.Visible or mini.Visible)
+		setCursorActive(window.Visible)
 	end
 
 	function window:SetVisible(on)
