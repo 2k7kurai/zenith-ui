@@ -218,7 +218,81 @@ local function fileApi()
 		exists = typeof(isfile) == "function" and isfile or nil,
 		makefolder = typeof(makefolder) == "function" and makefolder or nil,
 		isfolder = typeof(isfolder) == "function" and isfolder or nil,
+		list = typeof(listfiles) == "function" and listfiles or nil,
+		delete = typeof(delfile) == "function" and delfile or nil,
 	}
+end
+
+local function cleanConfigName(name)
+	local cleaned = tostring(name or ""):gsub("[^%w_%-]", "")
+	if cleaned == "" then
+		return nil
+	end
+	return cleaned
+end
+
+local function packValue(value)
+	local kind = typeof(value)
+	if kind == "Color3" then
+		return {
+			__t = "Color3",
+			r = math.floor(value.R * 255 + 0.5),
+			g = math.floor(value.G * 255 + 0.5),
+			b = math.floor(value.B * 255 + 0.5),
+		}
+	end
+	if kind == "EnumItem" then
+		return value.Name
+	end
+	if kind == "table" then
+		local out = {}
+		for key, item in pairs(value) do
+			out[key] = packValue(item)
+		end
+		return out
+	end
+	return value
+end
+
+local function unpackValue(value)
+	if type(value) == "table" and value.__t == "Color3" then
+		return Color3.fromRGB(tonumber(value.r) or 255, tonumber(value.g) or 255, tonumber(value.b) or 255)
+	end
+	if type(value) == "table" then
+		local out = {}
+		for key, item in pairs(value) do
+			out[key] = unpackValue(item)
+		end
+		return out
+	end
+	return value
+end
+
+local function toColor(value, fallback)
+	if typeof(value) == "Color3" then
+		return value
+	end
+	if type(value) == "table" then
+		if value.__t == "Color3" or value.r ~= nil then
+			return Color3.fromRGB(tonumber(value.r) or 255, tonumber(value.g) or 255, tonumber(value.b) or 255)
+		end
+	end
+	return fallback
+end
+
+local function toKeyCode(value, fallback)
+	if typeof(value) == "EnumItem" then
+		return value
+	end
+	if type(value) == "string" then
+		local ok, key = pcall(function()
+			return Enum.KeyCode[value]
+		end)
+		if ok and key then
+			return key
+		end
+	end
+	return fallback
 end
 
 function ZenithUI:GetTheme()
@@ -864,7 +938,7 @@ function ZenithUI:CreateWindow(opts)
 		})
 		create("UIGridLayout", {
 			CellPadding = UDim2.fromOffset(12, 12),
-			CellSize = UDim2.new(0.5, -6, 0, 236),
+			CellSize = UDim2.new(0.5, -6, 0, 252),
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Parent = grid,
 		})
@@ -1013,6 +1087,9 @@ function ZenithUI:CreateWindow(opts)
 						toggleOpts.Callback(state)
 					end
 				end
+				function control:Get()
+					return state
+				end
 				maid:Give(row.MouseButton1Click:Connect(function()
 					control:Set(not state)
 				end))
@@ -1128,6 +1205,10 @@ function ZenithUI:CreateWindow(opts)
 					end
 				end
 
+				function control:Get()
+					return value
+				end
+
 				local sliding = false
 				local function fromX(x)
 					local rel = (x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1)
@@ -1186,10 +1267,14 @@ function ZenithUI:CreateWindow(opts)
 			function card:AddDropdown(dropOpts)
 				dropOpts = dropOpts or {}
 				local flag = tostring(dropOpts.Flag or dropOpts.Name or ("Dropdown" .. nextOrder()))
+				local multi = dropOpts.Multi == true
 				local options = dropOpts.Options or {}
-				local current = dropOpts.Default or options[1]
+				local current = dropOpts.Default or (multi and {} or options[1])
 				if ZenithUI.Flags[flag] ~= nil then
 					current = ZenithUI.Flags[flag]
+				end
+				if multi and type(current) ~= "table" then
+					current = current ~= nil and { current } or {}
 				end
 				ZenithUI.Flags[flag] = current
 				local row = create("TextButton", {
@@ -1210,22 +1295,68 @@ function ZenithUI:CreateWindow(opts)
 					TextSize = 13,
 					TextColor3 = Theme.Text,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					Text = tostring(dropOpts.Name or flag) .. ": " .. tostring(current or ""),
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					Text = "",
 					ZIndex = 8,
 					Parent = row,
 				})
 				local open = false
 				local menu
-				local control = { Type = "Dropdown", Flag = flag, Value = current }
+				local control = { Type = "Dropdown", Flag = flag, Value = current, Multi = multi }
+				local function selectedText()
+					if not multi then
+						return tostring(current or "")
+					end
+					if type(current) ~= "table" or #current == 0 then
+						return "None"
+					end
+					return table.concat(current, ", ")
+				end
+				local function refreshLabel()
+					labelDrop.Text = tostring(dropOpts.Name or flag) .. ": " .. selectedText()
+				end
+				local function isSelected(option)
+					if not multi then
+						return current == option
+					end
+					for _, item in ipairs(current) do
+						if item == option then
+							return true
+						end
+					end
+					return false
+				end
+				function control:Get()
+					return current
+				end
 				function control:Set(value, silent)
-					current = value
+					if multi then
+						if type(value) == "table" then
+							current = value
+						elseif value ~= nil then
+							current = { value }
+						else
+							current = {}
+						end
+					else
+						current = value
+					end
 					control.Value = current
 					ZenithUI.Flags[flag] = current
-					labelDrop.Text = tostring(dropOpts.Name or flag) .. ": " .. tostring(current or "")
+					refreshLabel()
 					if not silent and type(dropOpts.Callback) == "function" then
 						dropOpts.Callback(current)
 					end
 				end
+				function control:SetOptions(nextOptions)
+					options = nextOptions or {}
+					if menu then
+						menu:Destroy()
+						menu = nil
+						open = false
+					end
+				end
+				refreshLabel()
 				maid:Give(row.MouseButton1Click:Connect(function()
 					open = not open
 					if menu then
@@ -1251,17 +1382,35 @@ function ZenithUI:CreateWindow(opts)
 							Size = UDim2.new(1, 0, 0, 24),
 							Font = FONT,
 							TextSize = 12,
-							TextColor3 = Theme.Text,
-							Text = tostring(option),
+							TextColor3 = isSelected(option) and Theme.Accent or Theme.Text,
+							Text = (multi and isSelected(option) and "✓  " or "") .. tostring(option),
 							ZIndex = 21,
 							Parent = menu,
 						})
 						item.MouseButton1Click:Connect(function()
-							control:Set(option)
-							open = false
-							if menu then
-								menu:Destroy()
-								menu = nil
+							if multi then
+								local nextSelected = {}
+								local removed = false
+								for _, picked in ipairs(current) do
+									if picked == option then
+										removed = true
+									else
+										table.insert(nextSelected, picked)
+									end
+								end
+								if not removed then
+									table.insert(nextSelected, option)
+								end
+								control:Set(nextSelected)
+								item.Text = (isSelected(option) and "✓  " or "") .. tostring(option)
+								item.TextColor3 = isSelected(option) and Theme.Accent or Theme.Text
+							else
+								control:Set(option)
+								open = false
+								if menu then
+									menu:Destroy()
+									menu = nil
+								end
 							end
 						end)
 					end
@@ -1271,6 +1420,325 @@ function ZenithUI:CreateWindow(opts)
 				end
 				table.insert(card.Rows, control)
 				window._controls[flag] = control
+				return control
+			end
+
+			function card:AddInput(inputOpts)
+				inputOpts = inputOpts or {}
+				local flag = tostring(inputOpts.Flag or inputOpts.Name or ("Input" .. nextOrder()))
+				local value = tostring(inputOpts.Default or "")
+				if ZenithUI.Flags[flag] ~= nil then
+					value = tostring(ZenithUI.Flags[flag])
+				end
+				ZenithUI.Flags[flag] = value
+				local row = create("Frame", {
+					BackgroundColor3 = Theme.ToggleOff,
+					Size = UDim2.new(1, 0, 0, 28),
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				corner(row, 8)
+				create("TextLabel", {
+					BackgroundTransparency = 1,
+					Position = UDim2.fromOffset(8, 0),
+					Size = UDim2.new(0.42, 0, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					Text = tostring(inputOpts.Name or flag),
+					ZIndex = 8,
+					Parent = row,
+				})
+				local box = create("TextBox", {
+					BackgroundTransparency = 1,
+					Position = UDim2.new(0.42, 0, 0, 0),
+					Size = UDim2.new(0.58, -8, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Accent,
+					PlaceholderColor3 = Theme.Muted,
+					PlaceholderText = tostring(inputOpts.Placeholder or ""),
+					Text = value,
+					ClearTextOnFocus = false,
+					TextXAlignment = Enum.TextXAlignment.Right,
+					ZIndex = 8,
+					Parent = row,
+				})
+				local control = { Type = "Input", Flag = flag, Value = value }
+				function control:Get()
+					return value
+				end
+				function control:Set(nextValue, silent)
+					value = tostring(nextValue or "")
+					control.Value = value
+					ZenithUI.Flags[flag] = value
+					box.Text = value
+					if not silent and type(inputOpts.Callback) == "function" then
+						inputOpts.Callback(value)
+					end
+				end
+				maid:Give(box.FocusLost:Connect(function()
+					control:Set(box.Text)
+				end))
+				table.insert(card.Rows, control)
+				window._controls[flag] = control
+				return control
+			end
+
+			function card:AddKeybind(bindOpts)
+				bindOpts = bindOpts or {}
+				local flag = tostring(bindOpts.Flag or bindOpts.Name or ("Keybind" .. nextOrder()))
+				local bind = toKeyCode(bindOpts.Default, Enum.KeyCode.F)
+				if ZenithUI.Flags[flag] ~= nil then
+					bind = toKeyCode(ZenithUI.Flags[flag], bind)
+				end
+				ZenithUI.Flags[flag] = bind.Name
+				local row = create("Frame", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, 0, 0, 26),
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				create("TextLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, -72, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Text = tostring(bindOpts.Name or flag),
+					ZIndex = 8,
+					Parent = row,
+				})
+				local chip = create("TextButton", {
+					BackgroundColor3 = Theme.ToggleOff,
+					AutoButtonColor = false,
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -2, 0.5, 0),
+					Size = UDim2.fromOffset(64, 22),
+					Font = FONT,
+					TextSize = 12,
+					TextColor3 = Theme.Accent,
+					Text = bind.Name,
+					ZIndex = 8,
+					Parent = row,
+				})
+				corner(chip, 7)
+				local listening = false
+				local control = { Type = "Keybind", Flag = flag, Value = bind.Name }
+				function control:Get()
+					return bind
+				end
+				function control:Set(nextKey, silent)
+					bind = toKeyCode(nextKey, bind)
+					control.Value = bind.Name
+					ZenithUI.Flags[flag] = bind.Name
+					chip.Text = bind.Name
+					chip.TextColor3 = Theme.Accent
+					listening = false
+					if not silent and type(bindOpts.Callback) == "function" then
+						bindOpts.Callback(bind)
+					end
+				end
+				maid:Give(chip.MouseButton1Click:Connect(function()
+					listening = true
+					chip.Text = "..."
+					chip.TextColor3 = Theme.Text
+				end))
+				maid:Give(UserInputService.InputBegan:Connect(function(input, processed)
+					if listening then
+						if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
+							control:Set(input.KeyCode)
+						end
+						return
+					end
+					if processed or UserInputService:GetFocusedTextBox() then
+						return
+					end
+					if input.KeyCode == bind and type(bindOpts.Pressed) == "function" then
+						bindOpts.Pressed()
+					end
+				end))
+				table.insert(card.Rows, control)
+				window._controls[flag] = control
+				return control
+			end
+
+			function card:AddColorPicker(colorOpts)
+				colorOpts = colorOpts or {}
+				local flag = tostring(colorOpts.Flag or colorOpts.Name or ("Color" .. nextOrder()))
+				local color = toColor(colorOpts.Default, Color3.fromRGB(138, 78, 232))
+				if ZenithUI.Flags[flag] ~= nil then
+					color = toColor(ZenithUI.Flags[flag], color)
+				end
+				ZenithUI.Flags[flag] = color
+				local row = create("TextButton", {
+					BackgroundTransparency = 1,
+					AutoButtonColor = false,
+					Size = UDim2.new(1, 0, 0, 26),
+					Text = "",
+					LayoutOrder = nextOrder(),
+					ZIndex = 7,
+					Parent = list,
+				})
+				create("TextLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, -40, 1, 0),
+					Font = FONT,
+					TextSize = 13,
+					TextColor3 = Theme.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Text = tostring(colorOpts.Name or flag),
+					ZIndex = 8,
+					Parent = row,
+				})
+				local swatch = create("Frame", {
+					BackgroundColor3 = color,
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -2, 0.5, 0),
+					Size = UDim2.fromOffset(28, 16),
+					ZIndex = 8,
+					Parent = row,
+				})
+				corner(swatch, 6)
+				stroke(swatch, Theme.Stroke, 1, 0.2)
+				local panel
+				local control = { Type = "ColorPicker", Flag = flag, Value = color }
+				local function closePanel()
+					if panel then
+						panel:Destroy()
+						panel = nil
+					end
+				end
+				function control:Get()
+					return color
+				end
+				function control:Set(nextColor, silent)
+					color = toColor(nextColor, color)
+					control.Value = color
+					ZenithUI.Flags[flag] = color
+					swatch.BackgroundColor3 = color
+					if not silent and type(colorOpts.Callback) == "function" then
+						colorOpts.Callback(color)
+					end
+				end
+				maid:Give(row.MouseButton1Click:Connect(function()
+					if panel then
+						closePanel()
+						return
+					end
+					panel = create("Frame", {
+						BackgroundColor3 = Theme.Card,
+						BackgroundTransparency = 0.04,
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(1, -8, 1, 4),
+						Size = UDim2.fromOffset(168, 92),
+						ZIndex = 30,
+						Parent = row,
+					})
+					corner(panel, 10)
+					stroke(panel, Theme.Accent, 1, 0.4)
+					local channels = { "R", "G", "B" }
+					for index, channel in ipairs(channels) do
+						local y = 8 + (index - 1) * 26
+						create("TextLabel", {
+							BackgroundTransparency = 1,
+							Position = UDim2.fromOffset(8, y),
+							Size = UDim2.fromOffset(14, 20),
+							Font = FONT,
+							TextSize = 12,
+							TextColor3 = Theme.Muted,
+							Text = channel,
+							ZIndex = 31,
+							Parent = panel,
+						})
+						local track = create("TextButton", {
+							BackgroundColor3 = Theme.ToggleOff,
+							AutoButtonColor = false,
+							Position = UDim2.fromOffset(26, y + 7),
+							Size = UDim2.new(1, -58, 0, 6),
+							Text = "",
+							ZIndex = 31,
+							Parent = panel,
+						})
+						corner(track, 3)
+						local fill = create("Frame", {
+							BackgroundColor3 = Theme.Accent,
+							Size = UDim2.fromScale(0, 1),
+							ZIndex = 32,
+							Parent = track,
+						})
+						corner(fill, 3)
+						local valueLabel = create("TextLabel", {
+							BackgroundTransparency = 1,
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.new(1, -6, 0, y),
+							Size = UDim2.fromOffset(24, 20),
+							Font = FONT,
+							TextSize = 11,
+							TextColor3 = Theme.Text,
+							Text = "0",
+							ZIndex = 31,
+							Parent = panel,
+						})
+						local function channelValue()
+							if channel == "R" then
+								return math.floor(color.R * 255 + 0.5)
+							elseif channel == "G" then
+								return math.floor(color.G * 255 + 0.5)
+							end
+							return math.floor(color.B * 255 + 0.5)
+						end
+						local function paint()
+							local n = channelValue()
+							fill.Size = UDim2.fromScale(n / 255, 1)
+							valueLabel.Text = tostring(n)
+						end
+						local function setFromX(x)
+							local alpha = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+							local n = math.floor(alpha * 255 + 0.5)
+							local r = math.floor(color.R * 255 + 0.5)
+							local g = math.floor(color.G * 255 + 0.5)
+							local b = math.floor(color.B * 255 + 0.5)
+							if channel == "R" then
+								r = n
+							elseif channel == "G" then
+								g = n
+							else
+								b = n
+							end
+							control:Set(Color3.fromRGB(r, g, b))
+							paint()
+						end
+						paint()
+						local sliding = false
+						track.InputBegan:Connect(function(input)
+							if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+								sliding = true
+								setFromX(input.Position.X)
+							end
+						end)
+						maid:Give(UserInputService.InputChanged:Connect(function(input)
+							if sliding and panel and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+								setFromX(input.Position.X)
+							end
+						end))
+						maid:Give(UserInputService.InputEnded:Connect(function(input)
+							if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+								sliding = false
+							end
+						end))
+					end
+				end))
+				table.insert(card.Rows, control)
+				window._controls[flag] = control
+				if type(colorOpts.Callback) == "function" then
+					colorOpts.Callback(color)
+				end
 				return control
 			end
 
@@ -1317,26 +1785,40 @@ function ZenithUI:CreateWindow(opts)
 		return tab
 	end
 
-	function window:SaveConfig()
+	function window:SaveConfig(name)
 		local api = fileApi()
 		if not api.write then
 			return false, "writefile unavailable"
 		end
+		local configName = cleanConfigName(name or window.ConfigName)
+		if not configName then
+			return false, "invalid name"
+		end
 		if api.makefolder and api.isfolder and not api.isfolder("ZenithUI") then
 			pcall(api.makefolder, "ZenithUI")
 		end
-		local payload = HttpService:JSONEncode(ZenithUI.Flags)
-		local path = "ZenithUI/" .. window.ConfigName .. ".json"
+		local packed = packValue(ZenithUI.Flags)
+		local okEncode, payload = pcall(function()
+			return HttpService:JSONEncode(packed)
+		end)
+		if not okEncode then
+			return false, "encode failed"
+		end
+		local path = "ZenithUI/" .. configName .. ".json"
 		local ok, err = pcall(api.write, path, payload)
 		return ok, err
 	end
 
-	function window:LoadConfig()
+	function window:LoadConfig(name)
 		local api = fileApi()
 		if not api.read or not api.exists then
 			return false, "readfile unavailable"
 		end
-		local path = "ZenithUI/" .. window.ConfigName .. ".json"
+		local configName = cleanConfigName(name or window.ConfigName)
+		if not configName then
+			return false, "invalid name"
+		end
+		local path = "ZenithUI/" .. configName .. ".json"
 		if not api.exists(path) then
 			return false, "missing"
 		end
@@ -1347,6 +1829,7 @@ function ZenithUI:CreateWindow(opts)
 			return false, "invalid"
 		end
 		for flag, value in pairs(decoded) do
+			value = unpackValue(value)
 			local control = window._controls[flag]
 			if control and control.Set then
 				control:Set(value, true)
@@ -1355,6 +1838,44 @@ function ZenithUI:CreateWindow(opts)
 			end
 		end
 		return true
+	end
+
+	function window:ListConfigs()
+		local api = fileApi()
+		local names = {}
+		if not api.list then
+			return names
+		end
+		local ok, files = pcall(api.list, "ZenithUI")
+		if not ok or type(files) ~= "table" then
+			return names
+		end
+		for _, path in ipairs(files) do
+			local fileName = tostring(path):match("([^/\\]+)$") or ""
+			local configName = fileName:match("^(.*)%.json$")
+			if configName and configName ~= "" then
+				table.insert(names, configName)
+			end
+		end
+		table.sort(names)
+		return names
+	end
+
+	function window:DeleteConfig(name)
+		local api = fileApi()
+		if not api.delete or not api.exists then
+			return false, "delfile unavailable"
+		end
+		local configName = cleanConfigName(name or window.ConfigName)
+		if not configName then
+			return false, "invalid name"
+		end
+		local path = "ZenithUI/" .. configName .. ".json"
+		if not api.exists(path) then
+			return false, "missing"
+		end
+		local ok, err = pcall(api.delete, path)
+		return ok, err
 	end
 
 	function window:Unload()

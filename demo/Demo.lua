@@ -60,6 +60,14 @@ do
 	card:AddToggle({ Name = "Boxes", Flag = "vis_boxes", Default = true })
 	card:AddSlider({ Name = "Render Distance", Flag = "vis_distance", Min = 0, Max = 1000, Default = 500 })
 	card:AddDropdown({ Name = "Box style", Flag = "vis_boxstyle", Options = { "Full", "Corner", "Outline" }, Default = "Corner" })
+	card:AddColorPicker({ Name = "ESP Color", Flag = "vis_color", Default = Color3.fromRGB(138, 78, 232) })
+	card:AddDropdown({
+		Name = "Filters",
+		Flag = "vis_filters",
+		Multi = true,
+		Options = { "Players", "NPCs", "Items" },
+		Default = { "Players" },
+	})
 end
 
 do
@@ -77,6 +85,15 @@ do
 		Name = "Show notice",
 		Callback = function()
 			ZenithUI:Notify({ Title = "Zenith", Text = "Notification stack is working." })
+		end,
+	})
+	card:AddInput({ Name = "Profile", Flag = "misc_profile", Placeholder = "Name", Default = "default" })
+	card:AddKeybind({
+		Name = "Panic",
+		Flag = "misc_panic",
+		Default = Enum.KeyCode.P,
+		Pressed = function()
+			Win:Toggle()
 		end,
 	})
 end
@@ -112,21 +129,43 @@ end
 
 do
 	local card = Settings:AddCard("Config", Assets.IconFolder)
+	local nameBox = card:AddInput({ Name = "Name", Flag = "config_name", Placeholder = "demo", Default = "demo" })
+	local configDrop = card:AddDropdown({
+		Name = "Saved",
+		Flag = "config_pick",
+		Options = Win:ListConfigs(),
+		Default = "demo",
+	})
+	local function refreshConfigs()
+		local names = Win:ListConfigs()
+		if #names == 0 then
+			names = { "demo" }
+		end
+		configDrop:SetOptions(names)
+	end
 	card:AddButton({
 		Name = "Save config",
 		Callback = function()
-			local ok, err = Win:SaveConfig()
+			local ok, err = Win:SaveConfig(nameBox:Get())
+			refreshConfigs()
 			ZenithUI:Notify({ Title = "Config", Text = ok and "Saved." or tostring(err) })
 		end,
 	})
 	card:AddButton({
 		Name = "Load config",
 		Callback = function()
-			local ok, err = Win:LoadConfig()
+			local ok, err = Win:LoadConfig(configDrop:Get())
 			ZenithUI:Notify({ Title = "Config", Text = ok and "Loaded." or tostring(err) })
 		end,
 	})
-	card:AddLabel("Config")
+	card:AddButton({
+		Name = "Delete config",
+		Callback = function()
+			local ok, err = Win:DeleteConfig(configDrop:Get())
+			refreshConfigs()
+			ZenithUI:Notify({ Title = "Config", Text = ok and "Deleted." or tostring(err) })
+		end,
+	})
 end
 
 Win:LoadConfig()
