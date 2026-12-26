@@ -287,6 +287,14 @@
       "stem": "wordmark",
       "imageId": "133608124914874",
       "imageRbxassetid": "rbxassetid://133608124914874"
+    },
+    "mini_logo.png": {
+      "id": "129146419082850",
+      "rbxassetid": "rbxassetid://129146419082850",
+      "name": "ZenithUI Mini Logo",
+      "stem": "mini_logo",
+      "imageId": "120477644005694",
+      "imageRbxassetid": "rbxassetid://120477644005694"
     }
   }
 }

@@ -1,5 +1,6 @@
 return {
 	LogoMark = "rbxassetid://117360968100013",
+	MiniLogo = "rbxassetid://120477644005694",
 	LogoWatermark = "rbxassetid://102113056133261",
 	Wordmark = "rbxassetid://133608124914874",
 	IconCrosshair = "rbxassetid://126485104221740",

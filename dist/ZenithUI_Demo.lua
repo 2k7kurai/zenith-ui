@@ -1,6 +1,7 @@
 local ZenithUI = (function()
 local Assets = {
 	LogoMark = "rbxassetid://117360968100013",
+	MiniLogo = "rbxassetid://120477644005694",
 	LogoWatermark = "rbxassetid://102113056133261",
 	Wordmark = "rbxassetid://133608124914874",
 	IconCrosshair = "rbxassetid://126485104221740",
@@ -279,6 +280,7 @@ function ZenithUI:CreateWindow(opts)
 		Theme = copyTheme(),
 		_themeTargets = {},
 		_controls = {},
+		Visible = true,
 	}
 
 	local titleText = tostring(opts.Title or "ZENITH")
@@ -532,7 +534,7 @@ function ZenithUI:CreateWindow(opts)
 	maid:Give(minBtn.MouseButton1Click:Connect(function()
 		minimized = not minimized
 		body.Visible = not minimized
-		glow.Visible = not minimized
+		glow.Visible = window.Visible and not minimized
 		if minimized then
 			tween(root, TweenInfo.new(0.18), { Size = UDim2.fromOffset(fullSize.X.Offset, 78) })
 		else
@@ -542,6 +544,80 @@ function ZenithUI:CreateWindow(opts)
 
 	maid:Give(closePlate.MouseButton1Click:Connect(function()
 		window:Unload()
+	end))
+
+	local miniEnabled = opts.MiniLogo ~= false
+	if ZenithUI.Flags.ui_mini_logo ~= nil then
+		miniEnabled = ZenithUI.Flags.ui_mini_logo == true
+	end
+	ZenithUI.Flags.ui_mini_logo = miniEnabled
+	window.Visible = true
+	window.MiniLogo = miniEnabled
+
+	local mini = create("ImageButton", {
+		Name = "MiniLogo",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Image = asset("MiniLogo"),
+		ScaleType = Enum.ScaleType.Fit,
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromOffset(16, 56),
+		Size = UDim2.fromOffset(52, 52),
+		Visible = false,
+		ZIndex = 40,
+		Parent = screen,
+	})
+	if asset("MiniLogo") == "" then
+		mini.BackgroundTransparency = 0.12
+		mini.BackgroundColor3 = Theme.Background
+		corner(mini, 14)
+		stroke(mini, Theme.Accent, 1.1, 0.3)
+		create("TextLabel", {
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1),
+			Font = FONT_BOLD,
+			Text = "Z",
+			TextSize = 26,
+			TextColor3 = Theme.Accent,
+			ZIndex = 41,
+			Parent = mini,
+		})
+	end
+	window.MiniLogoButton = mini
+
+	local function refreshChrome()
+		root.Visible = window.Visible
+		glow.Visible = window.Visible and not minimized
+		notifyHost.Visible = window.Visible
+		mini.Visible = (not window.Visible) and window.MiniLogo
+	end
+
+	function window:SetVisible(on)
+		window.Visible = on and true or false
+		refreshChrome()
+	end
+
+	function window:Toggle()
+		window:SetVisible(not window.Visible)
+	end
+
+	function window:SetMiniLogo(on)
+		window.MiniLogo = on and true or false
+		ZenithUI.Flags.ui_mini_logo = window.MiniLogo
+		refreshChrome()
+	end
+
+	maid:Give(mini.MouseButton1Click:Connect(function()
+		window:SetVisible(true)
+	end))
+	maid:Give(UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode ~= Enum.KeyCode.RightShift then
+			return
+		end
+		if UserInputService:GetFocusedTextBox() then
+			return
+		end
+		window:Toggle()
 	end))
 
 	function window:ApplyTheme(partial)
@@ -1249,6 +1325,14 @@ do
 	card:AddSlider({ Name = "Scale", Flag = "ui_scale", Min = 70, Max = 130, Default = 100, Callback = function(v)
 		Win:SetScale(v / 100)
 	end })
+	card:AddToggle({
+		Name = "Mini Logo",
+		Flag = "ui_mini_logo",
+		Default = true,
+		Callback = function(on)
+			Win:SetMiniLogo(on)
+		end,
+	})
 	card:AddDropdown({
 		Name = "Accent",
 		Flag = "ui_accent",

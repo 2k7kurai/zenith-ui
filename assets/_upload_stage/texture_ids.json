@@ -251,6 +251,13 @@
       "decalId": "73003812707669",
       "imageId": "133608124914874",
       "rbxassetid": "rbxassetid://133608124914874"
+    },
+    "mini_logo.png": {
+      "file": "mini_logo.png",
+      "stem": "mini_logo",
+      "decalId": "129146419082850",
+      "imageId": "120477644005694",
+      "rbxassetid": "rbxassetid://120477644005694"
     }
   }
 }

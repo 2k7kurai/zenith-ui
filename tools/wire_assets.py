@@ -10,6 +10,7 @@ OUT = ROOT / "src" / "Assets.lua"
 
 STEM_TO_KEY = {
     "logo_mark": "LogoMark",
+    "mini_logo": "MiniLogo",
     "logo_watermark": "LogoWatermark",
     "wordmark": "Wordmark",
     "icon_crosshair": "IconCrosshair",
